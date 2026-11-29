@@ -73,3 +73,15 @@ test('supports and normalizes 69shuba book URLs', () => {
     'https://www.69shuba.com/book/90442.htm',
   )
 })
+
+test('supports and normalizes TruyenFull book URLs', () => {
+  assert.equal(findSiteForBookUrl('https://truyenfull.live/dai-niet-ban/')?.id, 'truyenfull')
+  assert.equal(findSiteForBookUrl('https://www.truyenfull.live/dai-niet-ban')?.id, 'truyenfull')
+  assert.equal(findSiteForBookUrl('https://truyenfull.live/dai-niet-ban/quyen-1-chuong-1/'), undefined)
+  assert.equal(findSiteForBookUrl('http://truyenfull.live/dai-niet-ban/'), undefined)
+  assert.equal(findSiteForBookUrl('https://truyenfull.live.evil.test/dai-niet-ban/'), undefined)
+  assert.equal(
+    normalizeSupportedBookUrl('https://www.truyenfull.live/dai-niet-ban?from=test#list-chapter'),
+    'https://truyenfull.live/dai-niet-ban/',
+  )
+})

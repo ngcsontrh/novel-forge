@@ -5,7 +5,7 @@ export default defineManifest({
   name: 'NovelForge',
   short_name: 'NovelForge',
   description: 'Chuyển đổi web novel từ nhiều nguồn thành tệp EPUB.',
-  version: '0.1.0',
+  version: '0.1.1',
   icons: {
     16: 'icons/icon-16.png',
     32: 'icons/icon-32.png',
@@ -46,5 +46,8 @@ export default defineManifest({
     'https://69shuba.com/*',
     'https://www.69shuba.com/*',
     'https://cdn.cdnshu.com/*',
+    'https://truyenfull.live/*',
+    'https://www.truyenfull.live/*',
+    'https://static.truyenfull.live/*',
   ],
 })
