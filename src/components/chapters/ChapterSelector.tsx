@@ -1,26 +1,37 @@
-import type { ChapterLink } from '~/types'
-import { groupChaptersByVolume } from '~/components/chapters/selection'
-import { VolumeOption } from '~/components/chapters/VolumeOption'
-import '~/components/chapters/ChapterSelector.css'
+import type { ChapterLink } from "~/types";
+import { groupChaptersByVolume } from "~/components/chapters/selection";
+import { VolumeOption } from "~/components/chapters/VolumeOption";
+import "~/components/chapters/ChapterSelector.css";
 
 interface ChapterSelectorProps {
-  chapters: ChapterLink[]
-  selectedUrls: Set<string>
-  onChange: (selectedUrls: Set<string>) => void
+  chapters: ChapterLink[];
+  selectedUrls: Set<string>;
+  onChange: (selectedUrls: Set<string>) => void;
 }
 
-export function ChapterSelector({ chapters, selectedUrls, onChange }: ChapterSelectorProps) {
-  const volumes = groupChaptersByVolume(chapters)
+export function ChapterSelector({
+  chapters,
+  selectedUrls,
+  onChange,
+}: ChapterSelectorProps) {
+  const volumes = groupChaptersByVolume(chapters);
 
   return (
     <section className="card chapter-options">
       <div className="section-title chapter-heading">
         <div>
           <h2>Chọn chương xuất</h2>
-          <p>Đã chọn {selectedUrls.size}/{chapters.length} chương</p>
+          <p>
+            Đã chọn {selectedUrls.size}/{chapters.length} chương
+          </p>
         </div>
         <div className="chapter-actions">
-          <button type="button" onClick={() => onChange(new Set(chapters.map((chapter) => chapter.url)))}>
+          <button
+            type="button"
+            onClick={() =>
+              onChange(new Set(chapters.map((chapter) => chapter.url)))
+            }
+          >
             Chọn tất cả
           </button>
           <button type="button" onClick={() => onChange(new Set())}>
@@ -40,5 +51,5 @@ export function ChapterSelector({ chapters, selectedUrls, onChange }: ChapterSel
         ))}
       </div>
     </section>
-  )
+  );
 }

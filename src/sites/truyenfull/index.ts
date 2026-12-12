@@ -1,1 +1,1 @@
-export { truyenFullSite } from '~/sites/truyenfull/site'
+export { truyenFullSite } from "~/sites/truyenfull/site";

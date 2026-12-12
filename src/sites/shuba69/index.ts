@@ -1,1 +1,1 @@
-export { shuba69Site } from '~/sites/shuba69/site'
+export { shuba69Site } from "~/sites/shuba69/site";

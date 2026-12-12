@@ -22,7 +22,11 @@ header {
 h1 {
   margin: 0;
   color: #33271f;
-  font: 700 20px/1.2 Roboto, Arial, "Segoe UI", sans-serif;
+  font:
+    700 20px/1.2 Roboto,
+    Arial,
+    "Segoe UI",
+    sans-serif;
 }
 
 header p {
@@ -100,7 +104,11 @@ header p {
 h2 {
   margin: 0;
   color: #3c3028;
-  font: 700 15px Roboto, Arial, "Segoe UI", sans-serif;
+  font:
+    700 15px Roboto,
+    Arial,
+    "Segoe UI",
+    sans-serif;
 }
 
 .section-title > span {
@@ -138,7 +146,7 @@ h2 {
   border: 2px solid currentColor;
   border-right-color: transparent;
   border-radius: 50%;
-  animation: spin .7s linear infinite;
+  animation: spin 0.7s linear infinite;
 }
 
 @keyframes spin {

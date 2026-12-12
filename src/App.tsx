@@ -1,11 +1,11 @@
-import '~/App.css'
-import { useState } from 'react'
-import { BookMetadataForm } from '~/components/book'
-import { ChapterSelector } from '~/components/chapters'
-import { useBookWorkflow } from '~/hooks/useBookWorkflow'
+import "~/App.css";
+import { useState } from "react";
+import { BookMetadataForm } from "~/components/book";
+import { ChapterSelector } from "~/components/chapters";
+import { useBookWorkflow } from "~/hooks/useBookWorkflow";
 
 function App() {
-  const [epubFile, setEpubFile] = useState<File>()
+  const [epubFile, setEpubFile] = useState<File>();
   const {
     chapters,
     canResume,
@@ -31,41 +31,54 @@ function App() {
     switchToUrlSource,
     usingImportedEpub,
     updateMetadata,
-  } = useBookWorkflow()
+  } = useBookWorkflow();
 
   return (
     <main className="app">
       <header>
         <img className="mark" src="/icons/logo.png" alt="" />
-        <div><h1>NovelForge</h1><p>Chọn chương, tùy chỉnh thông tin và xuất EPUB hoặc ZIP</p></div>
+        <div>
+          <h1>NovelForge</h1>
+          <p>Chọn chương, tùy chỉnh thông tin và xuất EPUB hoặc ZIP</p>
+        </div>
       </header>
 
-      {(progress || error) && <div className={`status ${error ? 'error' : ''}`} aria-live="polite">
-        {loading && <i />} {error || progress}
-      </div>}
+      {(progress || error) && (
+        <div className={`status ${error ? "error" : ""}`} aria-live="polite">
+          {loading && <i />} {error || progress}
+        </div>
+      )}
 
       <section className="card source">
         <label htmlFor="source">URL trang truyện</label>
         <div className="source-row">
-          <input id="source" type="url" placeholder="Dán URL truyện" value={metadata.sourceUrl}
+          <input
+            id="source"
+            type="url"
+            placeholder="Dán URL truyện"
+            value={metadata.sourceUrl}
             onChange={(event) => {
-              switchToUrlSource()
-              updateMetadata('sourceUrl', event.target.value)
-            }} disabled={loading || canResume} />
+              switchToUrlSource();
+              updateMetadata("sourceUrl", event.target.value);
+            }}
+            disabled={loading || canResume}
+          />
           <button
             className="secondary"
-            onClick={() => void (
-              canResume
+            onClick={() =>
+              void (canResume
                 ? continueAfterVerification()
-                : inspect(metadata.sourceUrl, false, true)
-            )}
+                : inspect(metadata.sourceUrl, false, true))
+            }
             disabled={loading || !metadata.sourceUrl.trim()}
           >
-            {canResume ? 'Tiếp tục sau xác minh' : 'Đọc lại từ nguồn'}
+            {canResume ? "Tiếp tục sau xác minh" : "Đọc lại từ nguồn"}
           </button>
         </div>
         <div className="upload-row">
-          <label htmlFor="epub-upload">Hoặc chọn EPUB để đọc danh sách chương</label>
+          <label htmlFor="epub-upload">
+            Hoặc chọn EPUB để đọc danh sách chương
+          </label>
           <div className="source-row">
             <input
               id="epub-upload"
@@ -79,7 +92,7 @@ function App() {
               onClick={() => epubFile && void readUploadedEpub(epubFile)}
               disabled={loading || !epubFile}
             >
-              {usingImportedEpub ? 'Đọc EPUB khác' : 'Đọc EPUB'}
+              {usingImportedEpub ? "Đọc EPUB khác" : "Đọc EPUB"}
             </button>
           </div>
         </div>
@@ -104,47 +117,91 @@ function App() {
         <button
           className="edit-action"
           onClick={() => void completeEditing()}
-          disabled={loading || !metadata.title.trim() || selectedChapterUrls.size === 0}
+          disabled={
+            loading || !metadata.title.trim() || selectedChapterUrls.size === 0
+          }
         >
-          {loading ? 'Đang lưu…' : 'Hoàn tất biên tập'}
+          {loading ? "Đang lưu…" : "Hoàn tất biên tập"}
         </button>
-        <button className="download" onClick={() => void download('epub')} disabled={!ready}>
-          <span>↓</span>{loading ? 'Đang xử lý…' : 'Tạo và tải EPUB'}
+        <button
+          className="download"
+          onClick={() => void download("epub")}
+          disabled={!ready}
+        >
+          <span>↓</span>
+          {loading ? "Đang xử lý…" : "Tạo và tải EPUB"}
         </button>
-        <button className="download" onClick={() => void download('zip')} disabled={!ready}>
-          <span>↓</span>{loading ? 'Đang xử lý…' : 'Tải chương dạng ZIP'}
+        <button
+          className="download"
+          onClick={() => void download("zip")}
+          disabled={!ready}
+        >
+          <span>↓</span>
+          {loading ? "Đang xử lý…" : "Tải chương dạng ZIP"}
         </button>
       </div>
-      <button className="history-action" onClick={() => void openEditHistory()} disabled={loading}>
+      <button
+        className="history-action"
+        onClick={() => void openEditHistory()}
+        disabled={loading}
+      >
         Lịch sử biên tập
       </button>
       {historyOpen && (
-        <div className="history-overlay" onMouseDown={(event) => {
-          if (event.target === event.currentTarget) setHistoryOpen(false)
-        }}>
-          <section className="history-dialog" role="dialog" aria-modal="true" aria-labelledby="history-title">
+        <div
+          className="history-overlay"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setHistoryOpen(false);
+          }}
+        >
+          <section
+            className="history-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="history-title"
+          >
             <div className="history-heading">
               <h2 id="history-title">Lịch sử biên tập</h2>
-              <button className="secondary" onClick={() => setHistoryOpen(false)}>Đóng</button>
+              <button
+                className="secondary"
+                onClick={() => setHistoryOpen(false)}
+              >
+                Đóng
+              </button>
             </div>
-            {editHistory.length === 0
-              ? <p className="empty-history">Chưa có bản biên tập nào được lưu.</p>
-              : <ul className="history-list">
+            {editHistory.length === 0 ? (
+              <p className="empty-history">
+                Chưa có bản biên tập nào được lưu.
+              </p>
+            ) : (
+              <ul className="history-list">
                 {editHistory.map((entry) => (
                   <li key={entry.id}>
                     <div className="history-item">
-                      <button className="history-entry" onClick={() => restoreEdit(entry)} disabled={loading}>
-                        <strong>{entry.metadata.title || 'Chưa đặt tên'}</strong>
+                      <button
+                        className="history-entry"
+                        onClick={() => restoreEdit(entry)}
+                        disabled={loading}
+                      >
+                        <strong>
+                          {entry.metadata.title || "Chưa đặt tên"}
+                        </strong>
                         <span>
-                          {new Date(entry.editedAt).toLocaleString()} · {entry.chapters.length} chương · {entry.sourceType === 'epub' ? 'EPUB' : 'URL'}
+                          {new Date(entry.editedAt).toLocaleString()} ·{" "}
+                          {entry.chapters.length} chương ·{" "}
+                          {entry.sourceType === "epub" ? "EPUB" : "URL"}
                         </span>
                       </button>
                       <button
                         className="history-delete"
                         onClick={() => {
-                          const title = entry.metadata.title || 'Chưa đặt tên'
-                          if (window.confirm(`Xóa bản biên tập "${title}" khỏi lịch sử?`)) {
-                            void deleteHistoryEntry(entry.id)
+                          const title = entry.metadata.title || "Chưa đặt tên";
+                          if (
+                            window.confirm(
+                              `Xóa bản biên tập "${title}" khỏi lịch sử?`,
+                            )
+                          ) {
+                            void deleteHistoryEntry(entry.id);
                           }
                         }}
                         disabled={loading}
@@ -155,17 +212,17 @@ function App() {
                   </li>
                 ))}
               </ul>
-            }
+            )}
           </section>
         </div>
       )}
       <p className="hint">
         {usingImportedEpub
-          ? 'Nội dung chương được chuẩn hóa khi xuất; định dạng và ảnh nhúng trong chương gốc có thể không được giữ lại.'
-          : 'Chỉ tải nội dung bạn có quyền sử dụng. Có thể chuyển tab trong lúc crawl, nhưng đừng đóng trang này.'}
+          ? "Nội dung chương được chuẩn hóa khi xuất; định dạng và ảnh nhúng trong chương gốc có thể không được giữ lại."
+          : "Chỉ tải nội dung bạn có quyền sử dụng. Có thể chuyển tab trong lúc crawl, nhưng đừng đóng trang này."}
       </p>
     </main>
-  )
+  );
 }
 
-export default App
+export default App;

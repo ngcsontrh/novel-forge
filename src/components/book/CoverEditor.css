@@ -33,7 +33,11 @@
 .cover-controls strong {
   display: block;
   color: #4a3b31;
-  font: 700 13px Roboto, Arial, "Segoe UI", sans-serif;
+  font:
+    700 13px Roboto,
+    Arial,
+    "Segoe UI",
+    sans-serif;
 }
 
 .cover-controls p {

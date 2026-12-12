@@ -1,1 +1,1 @@
-export { BookMetadataForm } from '~/components/book/BookMetadataForm'
+export { BookMetadataForm } from "~/components/book/BookMetadataForm";

@@ -30,11 +30,11 @@ button {
   border: 0;
   cursor: pointer;
   font-weight: 700;
-  transition: .15s;
+  transition: 0.15s;
 }
 
 button:disabled {
-  opacity: .48;
+  opacity: 0.48;
   cursor: not-allowed;
 }
 
@@ -47,7 +47,7 @@ textarea {
   padding: 9px 11px;
   color: #332e2a;
   outline: none;
-  transition: .15s;
+  transition: 0.15s;
 }
 
 input:focus,

@@ -1,101 +1,129 @@
-import assert from 'node:assert/strict'
-import test from 'node:test'
-import JSZip from 'jszip'
-import { navigationDocument } from '~/epub/documents'
-import type { EpubChapter, EpubVolume } from '~/epub/model'
-import { buildEpub, readEpub, safeFilename } from '~/epub'
-import type { BookMetadata, Chapter } from '~/types'
+import assert from "node:assert/strict";
+import test from "node:test";
+import JSZip from "jszip";
+import { navigationDocument } from "~/epub/documents";
+import type { EpubChapter, EpubVolume } from "~/epub/model";
+import { buildEpub, readEpub, safeFilename } from "~/epub";
+import type { BookMetadata, Chapter } from "~/types";
 
 const metadata: BookMetadata = {
-  sourceUrl: 'https://docln.sbs/truyen/example?a=1&b=2',
-  title: 'Tên <truyện> & thử nghiệm',
-  author: 'Tác giả',
-  description: 'Mô tả',
-  tags: 'Fantasy, Phiêu lưu',
+  sourceUrl: "https://docln.sbs/truyen/example?a=1&b=2",
+  title: "Tên <truyện> & thử nghiệm",
+  author: "Tác giả",
+  description: "Mô tả",
+  tags: "Fantasy, Phiêu lưu",
   delayMs: 2500,
   randomDelayMs: 0,
-}
+};
 
 const chapters: Chapter[] = [
   {
-    title: 'Chương <1>',
-    url: 'https://docln.sbs/truyen/example/c1-example',
-    volumeTitle: 'Volume & Một',
-    content: '<p>Nội dung chương một.</p>',
+    title: "Chương <1>",
+    url: "https://docln.sbs/truyen/example/c1-example",
+    volumeTitle: "Volume & Một",
+    content: "<p>Nội dung chương một.</p>",
   },
   {
-    title: 'Chương 2',
-    url: 'https://docln.sbs/truyen/example/c2-example',
-    volumeTitle: 'Volume & Một',
-    content: '<p>Nội dung chương hai.</p>',
+    title: "Chương 2",
+    url: "https://docln.sbs/truyen/example/c2-example",
+    volumeTitle: "Volume & Một",
+    content: "<p>Nội dung chương hai.</p>",
   },
-]
+];
 
-test('builds a readable EPUB archive with metadata, navigation and chapters', async () => {
+test("builds a readable EPUB archive with metadata, navigation and chapters", async () => {
   const groupedChapters = chapters.map((chapter, index) => ({
     ...chapter,
-    volumeTitle: index === 0 ? 'Volume & Một' : 'Volume & Hai',
-  }))
-  const epub = await buildEpub(metadata, groupedChapters)
-  const zip = await JSZip.loadAsync(await epub.arrayBuffer())
+    volumeTitle: index === 0 ? "Volume & Một" : "Volume & Hai",
+  }));
+  const epub = await buildEpub(metadata, groupedChapters);
+  const zip = await JSZip.loadAsync(await epub.arrayBuffer());
 
-  assert.equal(await zip.file('mimetype')?.async('string'), 'application/epub+zip')
-  assert.ok(zip.file('META-INF/container.xml'))
-  assert.equal(zip.file('OEBPS/style.css'), null)
+  assert.equal(
+    await zip.file("mimetype")?.async("string"),
+    "application/epub+zip",
+  );
+  assert.ok(zip.file("META-INF/container.xml"));
+  assert.equal(zip.file("OEBPS/style.css"), null);
 
-  const packageXml = await zip.file('OEBPS/content.opf')!.async('string')
-  assert.match(packageXml, /<dc:title>Tên &lt;truyện&gt; &amp; thử nghiệm<\/dc:title>/)
-  assert.match(packageXml, /<dc:subject>Fantasy<\/dc:subject>/)
-  assert.match(packageXml, /<itemref idref="chapter-1"\/><itemref idref="chapter-2"\/>/)
-  assert.doesNotMatch(packageXml, /style\.css/)
+  const packageXml = await zip.file("OEBPS/content.opf")!.async("string");
+  assert.match(
+    packageXml,
+    /<dc:title>Tên &lt;truyện&gt; &amp; thử nghiệm<\/dc:title>/,
+  );
+  assert.match(packageXml, /<dc:subject>Fantasy<\/dc:subject>/);
+  assert.match(
+    packageXml,
+    /<itemref idref="chapter-1"\/><itemref idref="chapter-2"\/>/,
+  );
+  assert.doesNotMatch(packageXml, /style\.css/);
 
-  const navigation = await zip.file('OEBPS/nav.xhtml')!.async('string')
-  assert.match(navigation, /<span>Volume &amp; Một<\/span>/)
-  assert.match(navigation, /<span>Volume &amp; Hai<\/span>/)
-  assert.match(navigation, /href="chapter-0001.xhtml">Chương &lt;1&gt;<\/a>/)
-  assert.match(navigation, /href="chapter-0002.xhtml">Chương 2<\/a>/)
+  const navigation = await zip.file("OEBPS/nav.xhtml")!.async("string");
+  assert.match(navigation, /<span>Volume &amp; Một<\/span>/);
+  assert.match(navigation, /<span>Volume &amp; Hai<\/span>/);
+  assert.match(navigation, /href="chapter-0001.xhtml">Chương &lt;1&gt;<\/a>/);
+  assert.match(navigation, /href="chapter-0002.xhtml">Chương 2<\/a>/);
 
-  const firstChapter = await zip.file('OEBPS/chapter-0001.xhtml')!.async('string')
-  assert.match(firstChapter, /<h1>Chương &lt;1&gt;<\/h1><p>Nội dung chương một.<\/p>/)
-})
+  const firstChapter = await zip
+    .file("OEBPS/chapter-0001.xhtml")!
+    .async("string");
+  assert.match(
+    firstChapter,
+    /<h1>Chương &lt;1&gt;<\/h1><p>Nội dung chương một.<\/p>/,
+  );
+});
 
-test('exports EPUB chapter content without source HTML styling', async () => {
-  const epub = await buildEpub(metadata, [{
-    ...chapters[0],
-    content: '<p style="color:red">Nội dung <strong>quan trọng</strong>.</p>'
-      + '<style>p { color: red }</style><p>Dòng<br/>mới &amp; nguyên vẹn.</p>',
-  }])
-  const zip = await JSZip.loadAsync(await epub.arrayBuffer())
-  const chapter = await zip.file('OEBPS/chapter-0001.xhtml')!.async('string')
+test("exports EPUB chapter content without source HTML styling", async () => {
+  const epub = await buildEpub(metadata, [
+    {
+      ...chapters[0],
+      content:
+        '<p style="color:red">Nội dung <strong>quan trọng</strong>.</p>' +
+        "<style>p { color: red }</style><p>Dòng<br/>mới &amp; nguyên vẹn.</p>",
+    },
+  ]);
+  const zip = await JSZip.loadAsync(await epub.arrayBuffer());
+  const chapter = await zip.file("OEBPS/chapter-0001.xhtml")!.async("string");
 
-  assert.match(chapter, /<p>Nội dung quan trọng\.<\/p><p>Dòng<br\/>mới &amp; nguyên vẹn\.<\/p>/)
-  assert.doesNotMatch(chapter, /color:red|<style>|<strong>/)
-})
+  assert.match(
+    chapter,
+    /<p>Nội dung quan trọng\.<\/p><p>Dòng<br\/>mới &amp; nguyên vẹn\.<\/p>/,
+  );
+  assert.doesNotMatch(chapter, /color:red|<style>|<strong>/);
+});
 
-test('lists chapters directly when the catalog has a single volume group', () => {
+test("lists chapters directly when the catalog has a single volume group", () => {
   const epubChapters: EpubChapter[] = chapters.map((chapter, index) => ({
     ...chapter,
     id: `chapter-${index + 1}`,
-    file: `chapter-${String(index + 1).padStart(4, '0')}.xhtml`,
-  }))
-  const volume: EpubVolume = { title: 'Tập 1', chapters: epubChapters }
-  const navigation = navigationDocument([volume])
+    file: `chapter-${String(index + 1).padStart(4, "0")}.xhtml`,
+  }));
+  const volume: EpubVolume = { title: "Tập 1", chapters: epubChapters };
+  const navigation = navigationDocument([volume]);
 
-  assert.match(navigation, /<ol><li><a href="chapter-0001\.xhtml">Chương &lt;1&gt;<\/a><\/li>/)
-  assert.doesNotMatch(navigation, /<span>/)
-})
+  assert.match(
+    navigation,
+    /<ol><li><a href="chapter-0001\.xhtml">Chương &lt;1&gt;<\/a><\/li>/,
+  );
+  assert.doesNotMatch(navigation, /<span>/);
+});
 
-test('creates an operating-system-safe EPUB filename', () => {
-  assert.equal(safeFilename('  Tên: truyện?  '), 'Tên truyện.epub')
-  assert.equal(safeFilename('<>:"/\\|?*\u0000'), 'truyen.epub')
-})
+test("creates an operating-system-safe EPUB filename", () => {
+  assert.equal(safeFilename("  Tên: truyện?  "), "Tên truyện.epub");
+  assert.equal(safeFilename('<>:"/\\|?*\u0000'), "truyen.epub");
+});
 
-test('reads EPUB metadata and chapters in spine order for the normal export workflow', async () => {
-  const source = new JSZip()
-  source.file('META-INF/container.xml', '<?xml version="1.0"?><container>'
-    + '<rootfiles><rootfile full-path="OPS/book.opf"/></rootfiles></container>')
-  source.file('mimetype', 'application/epub+zip')
-  source.file('OPS/book.opf', `<?xml version="1.0"?>
+test("reads EPUB metadata and chapters in spine order for the normal export workflow", async () => {
+  const source = new JSZip();
+  source.file(
+    "META-INF/container.xml",
+    '<?xml version="1.0"?><container>' +
+      '<rootfiles><rootfile full-path="OPS/book.opf"/></rootfiles></container>',
+  );
+  source.file("mimetype", "application/epub+zip");
+  source.file(
+    "OPS/book.opf",
+    `<?xml version="1.0"?>
     <package><metadata>
       <dc:title>Truyện &amp; Tên</dc:title>
       <dc:creator>Tác giả</dc:creator>
@@ -108,35 +136,54 @@ test('reads EPUB metadata and chapters in spine order for the normal export work
       <item id="one" href="Text/one.xhtml" media-type="application/xhtml+xml"/>
       <item id="two" href="Text/two.xhtml" media-type="application/xhtml+xml"/>
       <item id="cover-image" href="../Images/cover.png" media-type="image/png"/>
-    </manifest><spine><itemref idref="cover-page"/><itemref idref="two"/><itemref idref="one"/></spine></package>`)
-  source.file('OPS/Text/cover.xhtml', '<html><body><svg><path d="M0 0"/></svg></body></html>')
-  source.file('OPS/Text/one.xhtml', '<html><head><title>One</title></head><body><p>First</p></body></html>')
-  source.file('OPS/Text/two.xhtml', '<html><head><title>Two</title></head>'
-    + '<body><p>Second <strong>chapter</strong></p></body></html>')
-  source.file('Images/cover.png', new Uint8Array([1, 2, 3]))
+    </manifest><spine><itemref idref="cover-page"/><itemref idref="two"/><itemref idref="one"/></spine></package>`,
+  );
+  source.file(
+    "OPS/Text/cover.xhtml",
+    '<html><body><svg><path d="M0 0"/></svg></body></html>',
+  );
+  source.file(
+    "OPS/Text/one.xhtml",
+    "<html><head><title>One</title></head><body><p>First</p></body></html>",
+  );
+  source.file(
+    "OPS/Text/two.xhtml",
+    "<html><head><title>Two</title></head>" +
+      "<body><p>Second <strong>chapter</strong></p></body></html>",
+  );
+  source.file("Images/cover.png", new Uint8Array([1, 2, 3]));
 
-  const imported = await readEpub(await source.generateAsync({ type: 'blob' }), 'Fallback title')
-  assert.equal(imported.metadata.title, 'Truyện & Tên')
-  assert.equal(imported.metadata.author, 'Tác giả')
-  assert.equal(imported.metadata.sourceUrl, 'https://example.com/book')
-  assert.equal(imported.metadata.tags, 'Fantasy, Adventure')
-  assert.equal(imported.metadata.coverUrl, 'data:image/png;base64,AQID')
-  assert.deepEqual(imported.chapters.map(({ title }) => title), ['Two', 'One'])
-  assert.match(imported.chapters[0].content, /Second <strong>chapter<\/strong>/)
+  const imported = await readEpub(
+    await source.generateAsync({ type: "blob" }),
+    "Fallback title",
+  );
+  assert.equal(imported.metadata.title, "Truyện & Tên");
+  assert.equal(imported.metadata.author, "Tác giả");
+  assert.equal(imported.metadata.sourceUrl, "https://example.com/book");
+  assert.equal(imported.metadata.tags, "Fantasy, Adventure");
+  assert.equal(imported.metadata.coverUrl, "data:image/png;base64,AQID");
+  assert.deepEqual(
+    imported.chapters.map(({ title }) => title),
+    ["Two", "One"],
+  );
+  assert.match(
+    imported.chapters[0].content,
+    /Second <strong>chapter<\/strong>/,
+  );
 
-  const exported = await buildEpub(imported.metadata, imported.chapters)
-  const zip = await JSZip.loadAsync(await exported.arrayBuffer())
-  const chapter = await zip.file('OEBPS/chapter-0001.xhtml')!.async('string')
-  assert.match(chapter, /<p>Second chapter<\/p>/)
-  assert.doesNotMatch(chapter, /<strong>/)
-})
+  const exported = await buildEpub(imported.metadata, imported.chapters);
+  const zip = await JSZip.loadAsync(await exported.arrayBuffer());
+  const chapter = await zip.file("OEBPS/chapter-0001.xhtml")!.async("string");
+  assert.match(chapter, /<p>Second chapter<\/p>/);
+  assert.doesNotMatch(chapter, /<strong>/);
+});
 
-test('rejects invalid EPUB uploads with a clear error', async () => {
-  const source = new JSZip()
-  source.file('mimetype', 'text/plain')
+test("rejects invalid EPUB uploads with a clear error", async () => {
+  const source = new JSZip();
+  source.file("mimetype", "text/plain");
 
   await assert.rejects(
-    readEpub(await source.generateAsync({ type: 'blob' })),
+    readEpub(await source.generateAsync({ type: "blob" })),
     /không phải EPUB hợp lệ/,
-  )
-})
+  );
+});

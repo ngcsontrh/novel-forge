@@ -27,7 +27,7 @@
   content: "›";
   font-size: 18px;
   line-height: 1;
-  transition: transform .15s;
+  transition: transform 0.15s;
 }
 
 .volume-option[open] summary::after {
@@ -45,7 +45,11 @@
 .volume-title {
   overflow: hidden;
   color: #4b3b30;
-  font: 700 12px Roboto, Arial, "Segoe UI", sans-serif;
+  font:
+    700 12px Roboto,
+    Arial,
+    "Segoe UI",
+    sans-serif;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

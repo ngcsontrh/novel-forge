@@ -1,1 +1,1 @@
-export { ChapterSelector } from '~/components/chapters/ChapterSelector'
+export { ChapterSelector } from "~/components/chapters/ChapterSelector";

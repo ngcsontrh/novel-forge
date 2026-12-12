@@ -3,5 +3,5 @@ export {
   isSupportedBookUrl,
   normalizeSupportedBookUrl,
   requireSiteForBookUrl,
-} from '~/sites/registry'
-export type { SiteAdapter } from '~/sites/types'
+} from "~/sites/registry";
+export type { SiteAdapter } from "~/sites/types";
