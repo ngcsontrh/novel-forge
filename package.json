@@ -19,24 +19,24 @@
     "prepare": "husky"
   },
   "dependencies": {
-    "jszip": "^3.10.1",
-    "react": "^19.2.7",
-    "react-dom": "^19.2.7"
+    "jszip": "^3.10.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@babel/core": "^7.29.7",
-    "@crxjs/vite-plugin": "^2.7.1",
-    "@rolldown/plugin-babel": "^0.2.3",
+    "@babel/core": "^8.1.5",
+    "@crxjs/vite-plugin": "^3.0.0",
+    "@rolldown/plugin-babel": "^0.3.2",
     "@types/babel__core": "^7.20.5",
-    "@types/chrome": "^0.2.2",
-    "@types/node": "^24.13.2",
-    "@types/react": "^19.2.17",
-    "@types/react-dom": "^19.2.3",
-    "@vitejs/plugin-react": "^6.0.3",
+    "@types/chrome": "^0.3.10",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "babel-plugin-react-compiler": "^1.0.0",
     "husky": "^9.1.7",
-    "oxlint": "^1.71.0",
-    "typescript": "~6.0.2",
-    "vite": "^8.1.5"
+    "oxlint": "^1.97.0",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.2"
   }
 }

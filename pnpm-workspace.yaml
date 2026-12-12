@@ -1,0 +1,4 @@
+minimumReleaseAgeExclude:
+  - node-html-parser@9.0.20
+overrides:
+  '@crxjs/vite-plugin>node-html-parser': ^9.0.20
