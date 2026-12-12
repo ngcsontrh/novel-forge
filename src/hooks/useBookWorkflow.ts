@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { DEFAULT_CRAWL_DELAY_MS, isSupportedBookUrl } from '~/config'
 import { buildEpub, safeFilename } from '~/epub'
+import { buildTextArchive, safeZipFilename } from '~/export/textArchive'
 import { findInitialBookUrl, rememberBookUrl, saveBlob } from '~/services/browser'
 import { loadSavedBook, loadStoredChapters, saveBook, saveStoredChapter } from '~/services/bookStorage'
 import { crawlChapters } from '~/services/chapterCrawler'
@@ -22,6 +23,8 @@ const INITIAL_METADATA: BookMetadata = {
   randomDelayMs: 0,
 }
 
+type ExportFormat = 'epub' | 'zip'
+
 function errorMessage(reason: unknown, fallback: string) {
   return reason instanceof Error ? reason.message : fallback
 }
@@ -36,6 +39,7 @@ export function useBookWorkflow() {
   const [canResume, setCanResume] = useState(false)
   const downloadedChapters = useRef(new Map<string, Chapter>())
   const resumeOperation = useRef<'inspect' | 'download'>('inspect')
+  const resumeExportFormat = useRef<ExportFormat>('epub')
   const initialized = useRef(false)
 
   const selectedChapters = useMemo(
@@ -97,7 +101,8 @@ export function useBookWorkflow() {
     }
   }
 
-  async function download(resumeVerification = false) {
+  async function download(format: ExportFormat = 'epub', resumeVerification = false) {
+    resumeExportFormat.current = format
     setLoading(true)
     setError('')
     try {
@@ -130,12 +135,17 @@ export function useBookWorkflow() {
         throw new Error('Một số chương chưa tải xong; hãy tiếp tục tải để thử lại.')
       }
 
-      setProgress('Đang đóng gói EPUB…')
-      const blob = await buildEpub(metadata, crawled)
-      await saveBlob(blob, safeFilename(metadata.title))
+      setProgress(format === 'epub' ? 'Đang đóng gói EPUB…' : 'Đang đóng gói các chương vào ZIP…')
+      const blob = format === 'epub'
+        ? await buildEpub(metadata, crawled)
+        : await buildTextArchive(crawled)
+      await saveBlob(
+        blob,
+        format === 'epub' ? safeFilename(metadata.title) : safeZipFilename(metadata.title),
+      )
       setProgress(`Hoàn tất ${selectedChapters.length} chương.`)
     } catch (reason) {
-      setError(errorMessage(reason, 'Không thể tạo EPUB.'))
+      setError(errorMessage(reason, `Không thể tạo ${format === 'epub' ? 'EPUB' : 'ZIP'}.`))
       setCanResume(reason instanceof PendingVerificationError)
       if (reason instanceof PendingVerificationError) {
         resumeOperation.current = 'download'
@@ -148,7 +158,7 @@ export function useBookWorkflow() {
 
   function continueAfterVerification() {
     return resumeOperation.current === 'download'
-      ? download(true)
+      ? download(resumeExportFormat.current, true)
       : inspect(metadata.sourceUrl, true)
   }
 

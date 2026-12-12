@@ -25,7 +25,7 @@ function App() {
     <main className="app">
       <header>
         <img className="mark" src="/icons/logo.png" alt="" />
-        <div><h1>NovelForge</h1><p>Chọn chương, tùy chỉnh thông tin và xuất sách EPUB</p></div>
+        <div><h1>NovelForge</h1><p>Chọn chương, tùy chỉnh thông tin và xuất EPUB hoặc ZIP</p></div>
       </header>
 
       {(progress || error) && <div className={`status ${error ? 'error' : ''}`} aria-live="polite">
@@ -66,9 +66,14 @@ function App() {
         />
       )}
 
-      <button className="download" onClick={() => void download()} disabled={!ready}>
-        <span>↓</span>{loading ? 'Đang xử lý…' : 'Tạo và tải EPUB'}
-      </button>
+      <div className="export-actions">
+        <button className="download" onClick={() => void download('epub')} disabled={!ready}>
+          <span>↓</span>{loading ? 'Đang xử lý…' : 'Tạo và tải EPUB'}
+        </button>
+        <button className="download" onClick={() => void download('zip')} disabled={!ready}>
+          <span>↓</span>{loading ? 'Đang xử lý…' : 'Tải chương dạng ZIP'}
+        </button>
+      </div>
       <p className="hint">Chỉ tải nội dung bạn có quyền sử dụng. Có thể chuyển tab trong lúc crawl, nhưng đừng đóng trang này.</p>
     </main>
   )
