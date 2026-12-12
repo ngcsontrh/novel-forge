@@ -33,6 +33,7 @@ export async function readNovel543Book(sourceUrl: string): Promise<ScrapedBook> 
       description: text(bookDocument, ['div.intro']),
       tags: text(bookDocument, ["p.meta a[href*='bookstack']"]),
       delayMs: 2500,
+      randomDelayMs: 0,
       coverUrl,
     },
     chapters: readChapterLinks(directoryDocument, url),

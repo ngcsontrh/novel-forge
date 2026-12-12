@@ -5,6 +5,7 @@ export interface BookMetadata {
   description: string
   tags: string
   delayMs: number
+  randomDelayMs: number
   coverUrl?: string
 }
 

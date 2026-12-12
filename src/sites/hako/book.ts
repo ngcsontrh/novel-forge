@@ -29,6 +29,7 @@ export async function readBookPage(sourceUrl: string): Promise<ScrapedBook> {
       description: readDescription(document),
       tags: readTags(document),
       delayMs: 2500,
+      randomDelayMs: 0,
       coverUrl: readCoverUrl(document, url.href),
     },
     chapters: readChapterLinks(document, url.href),

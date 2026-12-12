@@ -43,6 +43,7 @@ export async function readShuba69Book(sourceUrl: string): Promise<ScrapedBook> {
       description: readDescription(bookDocument),
       tags: readTags(bookDocument),
       delayMs: 2500,
+      randomDelayMs: 0,
       coverUrl: await readCoverUrl(bookDocument, url),
     },
     chapters,

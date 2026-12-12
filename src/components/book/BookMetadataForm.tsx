@@ -51,6 +51,23 @@ export function BookMetadataForm({
         />
         <span>ms</span>
       </div>
+      <label htmlFor="random-delay">
+        Thời gian ngẫu nhiên thêm tối đa <small>mili giây</small>
+      </label>
+      <div className="unit-input">
+        <input
+          id="random-delay"
+          type="number"
+          min="0"
+          step="100"
+          value={metadata.randomDelayMs}
+          onChange={(event) => {
+            const value = Number(event.target.value)
+            onChange('randomDelayMs', Math.max(0, Number.isFinite(value) ? value : 0))
+          }}
+        />
+        <span>ms</span>
+      </div>
     </section>
   )
 }

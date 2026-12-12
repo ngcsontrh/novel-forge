@@ -11,6 +11,7 @@ const metadata: BookMetadata = {
   description: 'Mô tả',
   tags: 'Fantasy, Phiêu lưu',
   delayMs: 2500,
+  randomDelayMs: 0,
 }
 
 const chapters: Chapter[] = [

@@ -14,6 +14,7 @@ const INITIAL_METADATA: BookMetadata = {
   description: '',
   tags: '',
   delayMs: DEFAULT_CRAWL_DELAY_MS,
+  randomDelayMs: 0,
 }
 
 function errorMessage(reason: unknown, fallback: string) {
@@ -86,6 +87,7 @@ export function useBookWorkflow() {
         (completed, total, chapter) => {
           setProgress(`Đang tải chương ${completed + 1}/${total}: ${chapter.title}`)
         },
+        metadata.randomDelayMs,
       )
 
       setProgress('Đang đóng gói EPUB…')

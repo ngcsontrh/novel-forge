@@ -45,6 +45,7 @@ export async function readTruyenFullBook(sourceUrl: string): Promise<ScrapedBook
       description: readDescription(bookDocument),
       tags: readTags(bookDocument),
       delayMs: CATALOG_CRAWL_DELAY_MS,
+      randomDelayMs: 0,
     },
     chapters,
   }

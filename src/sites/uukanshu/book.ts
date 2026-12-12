@@ -29,6 +29,7 @@ export async function readUukanshuBook(sourceUrl: string): Promise<ScrapedBook> 
       description: text(document, ['.bookintro']),
       tags: readTags(document),
       delayMs: 2500,
+      randomDelayMs: 0,
       coverUrl,
     },
     chapters: readChapterLinks(document, url),
