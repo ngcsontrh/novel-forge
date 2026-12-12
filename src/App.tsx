@@ -6,6 +6,8 @@ import { useBookWorkflow } from '~/hooks/useBookWorkflow'
 function App() {
   const {
     chapters,
+    canResume,
+    continueAfterVerification,
     download,
     error,
     inspect,
@@ -34,9 +36,17 @@ function App() {
         <label htmlFor="source">URL trang truyện</label>
         <div className="source-row">
           <input id="source" type="url" placeholder="Dán URL truyện" value={metadata.sourceUrl}
-            onChange={(event) => updateMetadata('sourceUrl', event.target.value)} disabled={loading} />
-          <button className="secondary" onClick={() => void inspect()} disabled={loading || !metadata.sourceUrl.trim()}>
-            Đọc trang
+            onChange={(event) => updateMetadata('sourceUrl', event.target.value)} disabled={loading || canResume} />
+          <button
+            className="secondary"
+            onClick={() => void (
+              canResume
+                ? continueAfterVerification()
+                : inspect(metadata.sourceUrl, false, true)
+            )}
+            disabled={loading || !metadata.sourceUrl.trim()}
+          >
+            {canResume ? 'Tiếp tục sau xác minh' : 'Đọc lại từ nguồn'}
           </button>
         </div>
       </section>
@@ -56,7 +66,7 @@ function App() {
         />
       )}
 
-      <button className="download" onClick={download} disabled={!ready}>
+      <button className="download" onClick={() => void download()} disabled={!ready}>
         <span>↓</span>{loading ? 'Đang xử lý…' : 'Tạo và tải EPUB'}
       </button>
       <p className="hint">Chỉ tải nội dung bạn có quyền sử dụng. Có thể chuyển tab trong lúc crawl, nhưng đừng đóng trang này.</p>
