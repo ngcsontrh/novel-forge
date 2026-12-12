@@ -5,7 +5,7 @@ export default defineManifest({
   name: 'NovelForge',
   short_name: 'NovelForge',
   description: 'Chuyển đổi web novel từ nhiều nguồn thành tệp EPUB.',
-  version: '0.1.1',
+  version: '0.1.2',
   icons: {
     16: 'icons/icon-16.png',
     32: 'icons/icon-32.png',
