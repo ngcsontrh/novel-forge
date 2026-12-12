@@ -103,6 +103,7 @@ function App() {
         metadata={metadata}
         onChange={updateMetadata}
         onError={setError}
+        usingImportedEpub={usingImportedEpub}
       />
 
       {chapters.length > 0 && (

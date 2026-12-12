@@ -10,6 +10,7 @@ interface BookMetadataFormProps {
     value: BookMetadata[K],
   ) => void;
   onError: (message: string) => void;
+  usingImportedEpub: boolean;
 }
 
 export function BookMetadataForm({
@@ -17,6 +18,7 @@ export function BookMetadataForm({
   metadata,
   onChange,
   onError,
+  usingImportedEpub,
 }: BookMetadataFormProps) {
   return (
     <section className="card fields">
@@ -56,42 +58,49 @@ export function BookMetadataForm({
         value={metadata.tags}
         onChange={(event) => onChange("tags", event.target.value)}
       />
-      <label htmlFor="delay">
-        Thời gian crawl mỗi chương <small>mili giây</small>
-      </label>
-      <div className="unit-input">
-        <input
-          id="delay"
-          type="number"
-          min="0"
-          step="100"
-          value={metadata.delayMs}
-          onChange={(event) =>
-            onChange("delayMs", Math.max(0, Number(event.target.value) || 0))
-          }
-        />
-        <span>ms</span>
-      </div>
-      <label htmlFor="random-delay">
-        Thời gian ngẫu nhiên thêm tối đa <small>mili giây</small>
-      </label>
-      <div className="unit-input">
-        <input
-          id="random-delay"
-          type="number"
-          min="0"
-          step="100"
-          value={metadata.randomDelayMs}
-          onChange={(event) => {
-            const value = Number(event.target.value);
-            onChange(
-              "randomDelayMs",
-              Math.max(0, Number.isFinite(value) ? value : 0),
-            );
-          }}
-        />
-        <span>ms</span>
-      </div>
+      {!usingImportedEpub && (
+        <>
+          <label htmlFor="delay">
+            Thời gian crawl mỗi chương <small>mili giây</small>
+          </label>
+          <div className="unit-input">
+            <input
+              id="delay"
+              type="number"
+              min="0"
+              step="100"
+              value={metadata.delayMs}
+              onChange={(event) =>
+                onChange(
+                  "delayMs",
+                  Math.max(0, Number(event.target.value) || 0),
+                )
+              }
+            />
+            <span>ms</span>
+          </div>
+          <label htmlFor="random-delay">
+            Thời gian ngẫu nhiên thêm tối đa <small>mili giây</small>
+          </label>
+          <div className="unit-input">
+            <input
+              id="random-delay"
+              type="number"
+              min="0"
+              step="100"
+              value={metadata.randomDelayMs}
+              onChange={(event) => {
+                const value = Number(event.target.value);
+                onChange(
+                  "randomDelayMs",
+                  Math.max(0, Number.isFinite(value) ? value : 0),
+                );
+              }}
+            />
+            <span>ms</span>
+          </div>
+        </>
+      )}
     </section>
   );
 }
