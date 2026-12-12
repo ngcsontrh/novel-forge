@@ -4,7 +4,7 @@
 
 .chapter-heading p {
   margin: 4px 0 0;
-  color: #96887b;
+  color: var(--muted);
   font-size: 11px;
 }
 
@@ -14,22 +14,22 @@
 }
 
 .chapter-actions button {
-  border: 1px solid #dacabd;
+  border: 1px solid var(--border);
   border-radius: 7px;
-  background: #f4ede5;
+  background: var(--accent-soft);
   padding: 5px 8px;
-  color: #684b35;
+  color: var(--accent-text);
   font-size: 10px;
 }
 
 .chapter-actions button:hover {
-  background: #eadfd3;
+  background: var(--accent-soft-hover);
 }
 
 .volume-list {
   max-height: 430px;
   overflow: auto;
-  border: 1px solid #eee5dc;
+  border: 1px solid var(--border-soft);
   border-radius: 9px;
-  background: #fff;
+  background: var(--input-bg);
 }

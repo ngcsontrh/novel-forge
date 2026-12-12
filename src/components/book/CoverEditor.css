@@ -12,10 +12,10 @@
   width: 88px;
   height: 122px;
   overflow: hidden;
-  border: 1px solid #dfd4c9;
+  border: 1px solid var(--border);
   border-radius: 9px;
-  background: #f3ece5;
-  color: #a09387;
+  background: var(--cover-bg);
+  color: var(--cover-text);
   font-size: 10px;
   text-align: center;
 }
@@ -32,7 +32,7 @@
 
 .cover-controls strong {
   display: block;
-  color: #4a3b31;
+  color: var(--heading-secondary);
   font:
     700 13px Roboto,
     Arial,
@@ -42,7 +42,7 @@
 
 .cover-controls p {
   margin: 5px 0 10px;
-  color: #94867a;
+  color: var(--muted);
   font-size: 11px;
   line-height: 1.45;
 }
@@ -50,17 +50,17 @@
 .cover-upload {
   display: inline-flex;
   margin: 0;
-  border: 1px solid #cdb9a8;
+  border: 1px solid var(--border);
   border-radius: 8px;
-  background: #f4ede5;
+  background: var(--accent-soft);
   padding: 7px 10px;
-  color: #684b35;
+  color: var(--accent-text);
   cursor: pointer;
   font-size: 11px;
 }
 
 .cover-upload:hover {
-  background: #eadfd3;
+  background: var(--accent-soft-hover);
 }
 
 .cover-upload input {
@@ -71,6 +71,6 @@
   margin-left: 7px;
   background: transparent;
   padding: 7px 5px;
-  color: #a2544a;
+  color: var(--danger);
   font-size: 11px;
 }

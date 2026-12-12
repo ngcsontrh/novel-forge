@@ -1,5 +1,5 @@
 .volume-option {
-  border-bottom: 1px solid #e9dfd5;
+  border-bottom: 1px solid var(--border);
 }
 
 .volume-option:last-child {
@@ -11,7 +11,7 @@
   grid-template-columns: 18px minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px;
-  background: #f7f0e8;
+  background: var(--volume-bg);
   padding: 10px;
   cursor: pointer;
   list-style: none;
@@ -23,7 +23,7 @@
 
 .volume-option summary::after {
   grid-column: 4;
-  color: #927c69;
+  color: var(--muted);
   content: "›";
   font-size: 18px;
   line-height: 1;
@@ -39,12 +39,12 @@
   width: 15px;
   height: 15px;
   margin: 0;
-  accent-color: #79583d;
+  accent-color: var(--accent);
 }
 
 .volume-title {
   overflow: hidden;
-  color: #4b3b30;
+  color: var(--heading-secondary);
   font:
     700 12px Roboto,
     Arial,
@@ -55,13 +55,13 @@
 }
 
 .volume-count {
-  color: #8d7c6d;
+  color: var(--muted);
   font-size: 10px;
   font-weight: 700;
 }
 
 .chapter-list {
-  background: #fff;
+  background: var(--input-bg);
 }
 
 .chapter-option {
@@ -70,7 +70,7 @@
   align-items: center;
   gap: 7px;
   margin: 0;
-  border-bottom: 1px solid #f2ece6;
+  border-bottom: 1px solid var(--border-soft);
   padding: 8px 10px;
   cursor: pointer;
   font-size: 12px;
@@ -82,7 +82,7 @@
 }
 
 .chapter-option:hover {
-  background: #faf6f1;
+  background: var(--hover-bg);
 }
 
 .chapter-option > span:last-child {
@@ -92,7 +92,7 @@
 }
 
 .chapter-number {
-  color: #a49588;
+  color: var(--subtle);
   text-align: right;
   font-variant-numeric: tabular-nums;
 }

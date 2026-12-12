@@ -2,10 +2,17 @@ import "~/App.css";
 import { useState } from "react";
 import { BookMetadataForm } from "~/components/book";
 import { ChapterSelector } from "~/components/chapters";
+import { useTheme } from "~/hooks/useTheme";
 import { useBookWorkflow } from "~/hooks/useBookWorkflow";
 
 function App() {
   const [epubFile, setEpubFile] = useState<File>();
+  const {
+    preference,
+    setPreference,
+    ready: themeReady,
+    error: themeError,
+  } = useTheme();
   const {
     chapters,
     canResume,
@@ -41,11 +48,31 @@ function App() {
           <h1>NovelForge</h1>
           <p>Chọn chương, tùy chỉnh thông tin và xuất EPUB hoặc ZIP</p>
         </div>
+        <label className="theme-control">
+          <span>Giao diện</span>
+          <select
+            aria-label="Giao diện"
+            value={preference}
+            disabled={!themeReady}
+            onChange={(event) => {
+              const value = event.currentTarget.value;
+              if (value === "system" || value === "light" || value === "dark")
+                void setPreference(value);
+            }}
+          >
+            <option value="system">Hệ thống</option>
+            <option value="light">Sáng</option>
+            <option value="dark">Tối</option>
+          </select>
+        </label>
       </header>
 
-      {(progress || error) && (
-        <div className={`status ${error ? "error" : ""}`} aria-live="polite">
-          {loading && <i />} {error || progress}
+      {(progress || error || themeError) && (
+        <div
+          className={`status ${error || themeError ? "error" : ""}`}
+          aria-live="polite"
+        >
+          {loading && <i />} {error || themeError || progress}
         </div>
       )}
 
