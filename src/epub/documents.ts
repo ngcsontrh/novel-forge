@@ -1,4 +1,5 @@
 import type { BookMetadata } from '~/types'
+import { htmlToText } from '~/content/plainText'
 import type { CoverAsset } from '~/epub/cover'
 import type { EpubChapter, EpubVolume } from '~/epub/model'
 
@@ -6,11 +7,6 @@ export const CONTAINER_DOCUMENT = `<?xml version="1.0"?>
 <container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
 <rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles>
 </container>`
-
-export const BOOK_STYLES = 'body{font-family:serif;line-height:1.65;margin:5%;color:#24211f}'
-  + 'h1{font-size:1.5em;line-height:1.3;margin:0 0 1.5em}'
-  + 'p{margin:.8em 0;text-align:justify}'
-  + 'blockquote{border-left:.2em solid #aaa;margin:1em;padding-left:1em}'
 
 export function packageDocument(
   metadata: BookMetadata,
@@ -40,7 +36,6 @@ ${cover ? '<meta name="cover" content="cover-image"/>' : ''}
 </metadata>
 <manifest>
 <item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
-<item id="css" href="style.css" media-type="text/css"/>
 ${cover ? `<item id="cover-image" href="cover.${cover.extension}" media-type="${cover.type}" properties="cover-image"/>` : ''}
 ${chapters.map((chapter) => `<item id="${chapter.id}" href="${chapter.file}" media-type="application/xhtml+xml"/>`).join('\n')}
 </manifest>
@@ -59,14 +54,20 @@ export function navigationDocument(volumes: EpubVolume[]) {
 }
 
 export function chapterDocument(chapter: EpubChapter) {
-  return xhtml(chapter.title, `<h1>${escapeXml(chapter.title)}</h1>${chapter.content}`)
+  const paragraphs = htmlToText(chapter.content)
+    .trim()
+    .split(/\n\s*\n/)
+    .filter(Boolean)
+    .map((paragraph) => `<p>${escapeXml(paragraph).replace(/\n/g, '<br/>')}</p>`)
+    .join('')
+  return xhtml(chapter.title, `<h1>${escapeXml(chapter.title)}</h1>${paragraphs}`)
 }
 
 function xhtml(title: string, body: string) {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" lang="vi">
-<head><meta charset="UTF-8"/><title>${escapeXml(title)}</title><link rel="stylesheet" href="style.css"/></head>
+<head><meta charset="UTF-8"/><title>${escapeXml(title)}</title></head>
 <body>${body}</body></html>`
 }
 

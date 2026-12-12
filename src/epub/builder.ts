@@ -2,7 +2,6 @@ import JSZip from 'jszip'
 import type { BookMetadata, Chapter } from '~/types'
 import { fetchCover } from '~/epub/cover'
 import {
-  BOOK_STYLES,
   chapterDocument,
   CONTAINER_DOCUMENT,
   navigationDocument,
@@ -19,7 +18,6 @@ export async function buildEpub(metadata: BookMetadata, chapters: Chapter[]) {
   zip.file('META-INF/container.xml', CONTAINER_DOCUMENT)
   zip.file('OEBPS/content.opf', packageDocument(metadata, chapterItems, cover))
   zip.file('OEBPS/nav.xhtml', navigationDocument(volumes))
-  zip.file('OEBPS/style.css', BOOK_STYLES)
 
   if (cover) zip.file(`OEBPS/cover.${cover.extension}`, cover.data)
   chapterItems.forEach((chapter) => {
