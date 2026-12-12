@@ -1,6 +1,14 @@
 interface RenderedResourceResponse {
   html?: string
   error?: string
+  pendingVerification?: boolean
+}
+
+export class PendingVerificationError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'PendingVerificationError'
+  }
 }
 
 export async function loadRenderedHtml(url: string, readySelector: string) {
@@ -13,8 +21,21 @@ export async function loadRenderedHtml(url: string, readySelector: string) {
     readySelector,
   })
 
+  if (response.pendingVerification) throw new PendingVerificationError(response.error ?? 'Cần xác minh trang nguồn.')
   if (response.error) throw new Error(response.error)
   if (!response.html) throw new Error(`Không đọc được nội dung đã render từ ${url}`)
+  return response.html
+}
+
+export async function resumePendingRenderedHtml() {
+  const response = await chrome.runtime.sendMessage<
+    { type: 'resume-rendered-html' },
+    RenderedResourceResponse
+  >({ type: 'resume-rendered-html' })
+
+  if (response.pendingVerification) throw new PendingVerificationError(response.error ?? 'Cần xác minh trang nguồn.')
+  if (response.error) throw new Error(response.error)
+  if (!response.html) throw new Error('Không đọc được nội dung đã xác minh.')
   return response.html
 }
 

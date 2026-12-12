@@ -2,7 +2,14 @@ import { cleanBookUrl, isSupportedBookUrl } from '~/config'
 
 const RENDER_TIMEOUT_MS = 45_000
 const RENDER_POLL_MS = 500
+const PENDING_RENDER_KEY = 'pendingRenderedHtml'
 let loaderTabId: number | undefined
+
+interface PendingRenderedHtml {
+  tabId: number
+  url: string
+  readySelector: string
+}
 
 chrome.action.onClicked.addListener(async (tab) => {
   const sourceUrl = tab.url && isSupportedBookUrl(tab.url)
@@ -17,7 +24,20 @@ chrome.runtime.onMessage.addListener((message: unknown, _sender, sendResponse) =
   if (isRenderedHtmlRequest(message)) {
     void loadRenderedHtml(message.url, message.readySelector)
       .then((html) => sendResponse({ html }))
-      .catch((reason: unknown) => sendResponse({ error: errorMessage(reason) }))
+      .catch((reason: unknown) => sendResponse({
+        error: errorMessage(reason),
+        pendingVerification: isPendingVerificationError(reason),
+      }))
+    return true
+  }
+
+  if (isResumeRenderedHtmlRequest(message)) {
+    void resumeRenderedHtml()
+      .then((html) => sendResponse({ html }))
+      .catch((reason: unknown) => sendResponse({
+        error: errorMessage(reason),
+        pendingVerification: isPendingVerificationError(reason),
+      }))
     return true
   }
 
@@ -66,6 +86,14 @@ function isRenderedImageRequest(message: unknown): message is { type: 'load-rend
   }
 }
 
+function isResumeRenderedHtmlRequest(message: unknown) {
+  return Boolean(
+    message
+    && typeof message === 'object'
+    && (message as Record<string, unknown>).type === 'resume-rendered-html',
+  )
+}
+
 function isReleaseResourceLoaderRequest(message: unknown) {
   return Boolean(
     message
@@ -83,9 +111,36 @@ async function loadRenderedHtml(url: string, readySelector: string) {
     if (result?.ready && result.html && samePageUrl(result.url, url)) return result.html
     await wait(RENDER_POLL_MS)
   }
-  throw new Error(
-    'Trang nguồn chưa tải xong sau 45 giây. Hãy mở URL trong tab thường, hoàn tất bước xác minh nếu có rồi thử lại.',
-  )
+  await keepTabForVerification(tabId, url, readySelector)
+  throw new PendingVerificationError()
+}
+
+async function resumeRenderedHtml() {
+  const stored = await chrome.storage.session.get(PENDING_RENDER_KEY)
+  const pending = parsePendingRenderedHtml(stored[PENDING_RENDER_KEY])
+  if (!pending) throw new Error('Không có bước xác minh nào đang chờ. Hãy đọc lại trang truyện.')
+
+  loaderTabId = pending.tabId
+  try {
+    await chrome.tabs.get(pending.tabId)
+  } catch {
+    await clearPendingRenderedHtml()
+    loaderTabId = undefined
+    throw new Error('Tab xác minh đã bị đóng. Hãy đọc lại trang truyện để mở lại.')
+  }
+
+  const deadline = Date.now() + RENDER_TIMEOUT_MS
+  while (Date.now() < deadline) {
+    const result = await inspectTab(pending.tabId, pending.readySelector).catch(() => undefined)
+    if (result?.ready && result.html && samePageUrl(result.url, pending.url)) {
+      await clearPendingRenderedHtml()
+      return result.html
+    }
+    await wait(RENDER_POLL_MS)
+  }
+
+  await keepTabForVerification(pending.tabId, pending.url, pending.readySelector)
+  throw new PendingVerificationError()
 }
 
 async function loadRenderedImage(url: string) {
@@ -127,11 +182,55 @@ async function navigateLoaderTab(url: string) {
 }
 
 async function releaseLoaderTab() {
+  const stored = await chrome.storage.session.get(PENDING_RENDER_KEY)
+  const pending = parsePendingRenderedHtml(stored[PENDING_RENDER_KEY])
+  if (pending) {
+    loaderTabId = pending.tabId
+    return
+  }
+
   const tabId = loaderTabId
   loaderTabId = undefined
   if (tabId !== undefined) {
     await chrome.tabs.remove(tabId).catch(() => undefined)
   }
+}
+
+async function keepTabForVerification(tabId: number, url: string, readySelector: string) {
+  await chrome.storage.session.set({
+    [PENDING_RENDER_KEY]: { tabId, url, readySelector } satisfies PendingRenderedHtml,
+  })
+  await chrome.tabs.update(tabId, { active: true })
+}
+
+async function clearPendingRenderedHtml() {
+  await chrome.storage.session.remove(PENDING_RENDER_KEY)
+}
+
+function parsePendingRenderedHtml(value: unknown): PendingRenderedHtml | undefined {
+  if (!value || typeof value !== 'object') return undefined
+  const pending = value as Record<string, unknown>
+  if (
+    typeof pending.tabId !== 'number'
+    || typeof pending.url !== 'string'
+    || typeof pending.readySelector !== 'string'
+  ) return undefined
+  return {
+    tabId: pending.tabId,
+    url: pending.url,
+    readySelector: pending.readySelector,
+  }
+}
+
+class PendingVerificationError extends Error {
+  constructor() {
+    super('Trang nguồn chưa tải xong sau 45 giây. Tab xác minh vẫn đang mở; hãy hoàn tất xác minh rồi nhấn Tiếp tục.')
+    this.name = 'PendingVerificationError'
+  }
+}
+
+function isPendingVerificationError(reason: unknown): reason is PendingVerificationError {
+  return reason instanceof PendingVerificationError
 }
 
 async function inspectTab(tabId: number, readySelector: string) {
