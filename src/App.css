@@ -53,6 +53,11 @@ header p {
   min-width: 0;
 }
 
+.source-row .secondary {
+  min-width: 124px;
+  white-space: nowrap;
+}
+
 .upload-row {
   display: grid;
   gap: 8px;
