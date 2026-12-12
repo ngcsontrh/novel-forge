@@ -1,0 +1,67 @@
+.chapter-edit-overlay {
+  position: fixed;
+  z-index: 6;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  background: var(--overlay);
+  padding: 18px;
+}
+
+.chapter-edit-dialog {
+  display: grid;
+  gap: 10px;
+  width: min(640px, 100%);
+  max-height: min(88vh, 760px);
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card-bg);
+  padding: 16px;
+  box-shadow: 0 16px 48px var(--dialog-shadow);
+}
+
+.chapter-edit-heading,
+.chapter-edit-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.chapter-edit-heading {
+  border-bottom: 1px solid var(--border-soft);
+  padding-bottom: 12px;
+}
+
+.chapter-edit-heading h2 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chapter-edit-dialog label {
+  margin: 0;
+}
+
+.chapter-edit-dialog .secondary {
+  min-height: 40px;
+}
+
+.chapter-content-editor {
+  min-height: 45vh;
+  resize: vertical;
+  font:
+    12px/1.6 "Segoe UI",
+    sans-serif;
+}
+
+.chapter-edit-actions {
+  justify-content: flex-end;
+}
+
+.chapter-edit-actions .edit-action {
+  width: auto;
+  height: 40px;
+  padding: 0 14px;
+}

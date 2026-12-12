@@ -66,13 +66,12 @@
 
 .chapter-option {
   display: grid;
-  grid-template-columns: 18px 28px minmax(0, 1fr);
+  grid-template-columns: 18px 28px minmax(0, 1fr) auto;
   align-items: center;
   gap: 7px;
   margin: 0;
   border-bottom: 1px solid var(--border-soft);
   padding: 8px 10px;
-  cursor: pointer;
   font-size: 12px;
   font-weight: 500;
 }
@@ -85,10 +84,27 @@
   background: var(--hover-bg);
 }
 
-.chapter-option > span:last-child {
+.chapter-option input {
+  cursor: pointer;
+}
+
+.chapter-name {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.chapter-edit {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--accent-soft);
+  padding: 4px 8px;
+  color: var(--accent-text);
+  font-size: 10px;
+}
+
+.chapter-edit:hover {
+  background: var(--accent-soft-hover);
 }
 
 .chapter-number {

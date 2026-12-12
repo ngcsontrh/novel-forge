@@ -10,6 +10,8 @@ interface VolumeOptionProps {
   chapters: ChapterLink[];
   selectedUrls: Set<string>;
   onChange: (selectedUrls: Set<string>) => void;
+  canEditChapters: boolean;
+  onEditChapter: (chapter: ChapterLink) => void;
 }
 
 export function VolumeOption({
@@ -17,6 +19,8 @@ export function VolumeOption({
   chapters,
   selectedUrls,
   onChange,
+  canEditChapters,
+  onEditChapter,
 }: VolumeOptionProps) {
   const selectedCount = chapters.filter((chapter) =>
     selectedUrls.has(chapter.url),
@@ -53,15 +57,28 @@ export function VolumeOption({
       </summary>
       <div className="chapter-list">
         {chapters.map((chapter, index) => (
-          <label className="chapter-option" key={chapter.url}>
+          <div className="chapter-option" key={chapter.url}>
             <input
               type="checkbox"
               checked={selectedUrls.has(chapter.url)}
+              aria-label={`Chọn ${chapter.title}`}
               onChange={() => toggleChapter(chapter.url)}
             />
             <span className="chapter-number">{index + 1}</span>
-            <span title={chapter.title}>{chapter.title}</span>
-          </label>
+            <span className="chapter-name" title={chapter.title}>
+              {chapter.title}
+            </span>
+            {canEditChapters && (
+              <button
+                className="chapter-edit"
+                type="button"
+                aria-label={`Sửa nội dung ${chapter.title}`}
+                onClick={() => onEditChapter(chapter)}
+              >
+                Sửa
+              </button>
+            )}
+          </div>
         ))}
       </div>
     </details>

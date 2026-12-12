@@ -249,6 +249,86 @@ export function useBookWorkflow() {
     }
   }
 
+  async function loadChapterForEditing(
+    chapterLink: ChapterLink,
+  ): Promise<Chapter | undefined> {
+    setLoading(true);
+    setError("");
+    setProgress(`Đang tải nội dung: ${chapterLink.title}`);
+    try {
+      const cachedChapter = availableChapters.current.get(chapterLink.url);
+      if (cachedChapter) {
+        setProgress(`Đã tải nội dung: ${chapterLink.title}`);
+        return cachedChapter;
+      }
+
+      if (usingImportedEpub) {
+        throw new Error("Không tìm thấy nội dung chương trong EPUB.");
+      }
+
+      const storedChapters = await loadStoredChapters(metadata.sourceUrl);
+      const storedChapter = storedChapters.find(
+        (chapter) => chapter.url === chapterLink.url,
+      );
+      if (storedChapter) {
+        availableChapters.current.set(storedChapter.url, storedChapter);
+        downloadedChapters.current.set(storedChapter.url, storedChapter);
+        setProgress(`Đã tải nội dung: ${chapterLink.title}`);
+        return storedChapter;
+      }
+
+      const [chapter] = await crawlChapters(
+        requireSiteForBookUrl(metadata.sourceUrl),
+        [chapterLink],
+        metadata.delayMs,
+        () => setProgress(`Đang tải nội dung: ${chapterLink.title}`),
+        metadata.randomDelayMs,
+      );
+      await saveStoredChapter(metadata.sourceUrl, chapter);
+      availableChapters.current.set(chapter.url, chapter);
+      downloadedChapters.current.set(chapter.url, chapter);
+      setProgress(`Đã tải nội dung: ${chapterLink.title}`);
+      return chapter;
+    } catch (reason) {
+      setError(errorMessage(reason, "Không thể tải nội dung chương."));
+      setProgress("");
+      return undefined;
+    } finally {
+      await releaseResourceLoader();
+      setLoading(false);
+    }
+  }
+
+  async function saveChapterEdit(chapter: Chapter): Promise<boolean> {
+    setLoading(true);
+    setError("");
+    setProgress("Đang lưu chương…");
+    try {
+      const updatedChapter = chapter;
+      if (!usingImportedEpub)
+        await saveStoredChapter(metadata.sourceUrl, updatedChapter);
+      availableChapters.current.set(updatedChapter.url, updatedChapter);
+      downloadedChapters.current.set(updatedChapter.url, updatedChapter);
+      setChapters((current) =>
+        current.map((item) =>
+          item.url === updatedChapter.url
+            ? { ...item, title: updatedChapter.title }
+            : item,
+        ),
+      );
+      activeEditionId.current = undefined;
+      setEditingComplete(false);
+      setProgress("Đã lưu chương. Hãy lưu biên tập để cập nhật bản xuất.");
+      return true;
+    } catch (reason) {
+      setError(errorMessage(reason, "Không thể lưu nội dung chương."));
+      setProgress("");
+      return false;
+    } finally {
+      setLoading(false);
+    }
+  }
+
   async function openEditHistory() {
     setLoading(true);
     setError("");
@@ -427,9 +507,11 @@ export function useBookWorkflow() {
     deleteHistoryEntry,
     download,
     editHistory,
+    editingComplete,
     error,
     historyOpen,
     inspect,
+    loadChapterForEditing,
     loading,
     metadata,
     openEditHistory,
@@ -441,6 +523,7 @@ export function useBookWorkflow() {
     setError,
     setSelectedChapterUrls: updateSelectedChapterUrls,
     setHistoryOpen,
+    saveChapterEdit,
     switchToUrlSource,
     usingImportedEpub,
     updateMetadata,

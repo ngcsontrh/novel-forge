@@ -1,12 +1,14 @@
 import "~/App.css";
 import { useState } from "react";
 import { BookMetadataForm } from "~/components/book";
-import { ChapterSelector } from "~/components/chapters";
+import { ChapterEditor, ChapterSelector } from "~/components/chapters";
 import { useTheme } from "~/hooks/useTheme";
 import { useBookWorkflow } from "~/hooks/useBookWorkflow";
+import type { Chapter, ChapterLink } from "~/types";
 
 function App() {
   const [epubFile, setEpubFile] = useState<File>();
+  const [editingChapter, setEditingChapter] = useState<Chapter>();
   const {
     preference,
     setPreference,
@@ -21,9 +23,11 @@ function App() {
     deleteHistoryEntry,
     download,
     editHistory,
+    editingComplete,
     error,
     historyOpen,
     inspect,
+    loadChapterForEditing,
     loading,
     metadata,
     openEditHistory,
@@ -35,10 +39,16 @@ function App() {
     setError,
     setHistoryOpen,
     setSelectedChapterUrls,
+    saveChapterEdit,
     switchToUrlSource,
     usingImportedEpub,
     updateMetadata,
   } = useBookWorkflow();
+
+  async function openChapterEditor(chapter: ChapterLink) {
+    const loadedChapter = await loadChapterForEditing(chapter);
+    if (loadedChapter) setEditingChapter(loadedChapter);
+  }
 
   return (
     <main className="app">
@@ -138,6 +148,18 @@ function App() {
           chapters={chapters}
           selectedUrls={selectedChapterUrls}
           onChange={setSelectedChapterUrls}
+          canEditChapters={editingComplete}
+          onEditChapter={(chapter) => void openChapterEditor(chapter)}
+        />
+      )}
+
+      {editingChapter && (
+        <ChapterEditor
+          key={editingChapter.url}
+          chapter={editingChapter}
+          loading={loading}
+          onClose={() => setEditingChapter(undefined)}
+          onSave={saveChapterEdit}
         />
       )}
 
