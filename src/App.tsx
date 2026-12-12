@@ -11,6 +11,7 @@ function App() {
     canResume,
     continueAfterVerification,
     completeEditing,
+    deleteHistoryEntry,
     download,
     editHistory,
     error,
@@ -131,12 +132,26 @@ function App() {
               : <ul className="history-list">
                 {editHistory.map((entry) => (
                   <li key={entry.id}>
-                    <button className="history-entry" onClick={() => restoreEdit(entry)}>
-                      <strong>{entry.metadata.title || 'Chưa đặt tên'}</strong>
-                      <span>
-                        {new Date(entry.editedAt).toLocaleString()} · {entry.chapters.length} chương · {entry.sourceType === 'epub' ? 'EPUB' : 'URL'}
-                      </span>
-                    </button>
+                    <div className="history-item">
+                      <button className="history-entry" onClick={() => restoreEdit(entry)} disabled={loading}>
+                        <strong>{entry.metadata.title || 'Chưa đặt tên'}</strong>
+                        <span>
+                          {new Date(entry.editedAt).toLocaleString()} · {entry.chapters.length} chương · {entry.sourceType === 'epub' ? 'EPUB' : 'URL'}
+                        </span>
+                      </button>
+                      <button
+                        className="history-delete"
+                        onClick={() => {
+                          const title = entry.metadata.title || 'Chưa đặt tên'
+                          if (window.confirm(`Xóa bản biên tập "${title}" khỏi lịch sử?`)) {
+                            void deleteHistoryEntry(entry.id)
+                          }
+                        }}
+                        disabled={loading}
+                      >
+                        Xóa
+                      </button>
+                    </div>
                   </li>
                 ))}
               </ul>

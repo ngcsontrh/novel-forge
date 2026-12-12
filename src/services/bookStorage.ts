@@ -112,6 +112,17 @@ export async function saveEditHistory(entry: EditHistoryEntry): Promise<void> {
   })
 }
 
+export async function deleteEditHistory(id: string): Promise<void> {
+  const database = await openDatabase()
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction(EDIT_HISTORY_STORE_NAME, 'readwrite')
+    transaction.objectStore(EDIT_HISTORY_STORE_NAME).delete(id)
+    transaction.oncomplete = () => resolve()
+    transaction.onerror = () => reject(transaction.error ?? new Error('Không xóa được bản biên tập.'))
+    transaction.onabort = () => reject(transaction.error ?? new Error('Xóa bản biên tập bị hủy.'))
+  })
+}
+
 function openDatabase(): Promise<IDBDatabase> {
   if (databasePromise) return databasePromise
 

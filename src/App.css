@@ -253,6 +253,25 @@ h2 {
   text-align: left;
 }
 
+.history-item {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.history-delete {
+  flex: 0 0 auto;
+  border: 1px solid #e7c7c1;
+  border-radius: 9px;
+  background: #f8e9e6;
+  padding: 0 13px;
+  color: #93453d;
+}
+
+.history-delete:not(:disabled):hover {
+  background: #f3d3ce;
+}
+
 .history-entry:not(:disabled):hover {
   border-color: #b89a7b;
   background: #faf6f0;

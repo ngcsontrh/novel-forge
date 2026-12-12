@@ -4,6 +4,7 @@ import { buildEpub, readEpub, safeFilename } from '~/epub'
 import { buildTextArchive, safeZipFilename } from '~/export/textArchive'
 import { findInitialBookUrl, rememberBookUrl, saveBlob } from '~/services/browser'
 import {
+  deleteEditHistory as removeEditHistory,
   loadEditHistory as readEditHistory,
   loadSavedBook,
   loadStoredChapters,
@@ -224,6 +225,22 @@ export function useBookWorkflow() {
     }
   }
 
+  async function deleteHistoryEntry(id: string) {
+    setLoading(true)
+    setError('')
+    setProgress('Đang xóa bản biên tập…')
+    try {
+      await removeEditHistory(id)
+      setEditHistory((entries) => entries.filter((entry) => entry.id !== id))
+      if (activeEditionId.current === id) activeEditionId.current = undefined
+      setProgress('Đã xóa bản biên tập.')
+    } catch (reason) {
+      setError(errorMessage(reason, 'Không thể xóa bản biên tập.'))
+    } finally {
+      setLoading(false)
+    }
+  }
+
   function restoreEdit(entry: EditHistoryEntry) {
     availableChapters.current = new Map(
       entry.chapterContents.map((chapter) => [chapter.url, chapter]),
@@ -340,6 +357,7 @@ export function useBookWorkflow() {
     chapters,
     completeEditing,
     continueAfterVerification,
+    deleteHistoryEntry,
     download,
     editHistory,
     error,
