@@ -1,9 +1,11 @@
 import '~/App.css'
+import { useState } from 'react'
 import { BookMetadataForm } from '~/components/book'
 import { ChapterSelector } from '~/components/chapters'
 import { useBookWorkflow } from '~/hooks/useBookWorkflow'
 
 function App() {
+  const [epubFile, setEpubFile] = useState<File>()
   const {
     chapters,
     canResume,
@@ -15,9 +17,12 @@ function App() {
     metadata,
     progress,
     ready,
+    readUploadedEpub,
     selectedChapterUrls,
     setError,
     setSelectedChapterUrls,
+    switchToUrlSource,
+    usingImportedEpub,
     updateMetadata,
   } = useBookWorkflow()
 
@@ -36,7 +41,10 @@ function App() {
         <label htmlFor="source">URL trang truyện</label>
         <div className="source-row">
           <input id="source" type="url" placeholder="Dán URL truyện" value={metadata.sourceUrl}
-            onChange={(event) => updateMetadata('sourceUrl', event.target.value)} disabled={loading || canResume} />
+            onChange={(event) => {
+              switchToUrlSource()
+              updateMetadata('sourceUrl', event.target.value)
+            }} disabled={loading || canResume} />
           <button
             className="secondary"
             onClick={() => void (
@@ -48,6 +56,25 @@ function App() {
           >
             {canResume ? 'Tiếp tục sau xác minh' : 'Đọc lại từ nguồn'}
           </button>
+        </div>
+        <div className="upload-row">
+          <label htmlFor="epub-upload">Hoặc chọn EPUB để đọc danh sách chương</label>
+          <div className="source-row">
+            <input
+              id="epub-upload"
+              type="file"
+              accept=".epub,application/epub+zip"
+              onChange={(event) => setEpubFile(event.target.files?.[0])}
+              disabled={loading}
+            />
+            <button
+              className="secondary"
+              onClick={() => epubFile && void readUploadedEpub(epubFile)}
+              disabled={loading || !epubFile}
+            >
+              {usingImportedEpub ? 'Đọc EPUB khác' : 'Đọc EPUB'}
+            </button>
+          </div>
         </div>
       </section>
 
@@ -74,7 +101,11 @@ function App() {
           <span>↓</span>{loading ? 'Đang xử lý…' : 'Tải chương dạng ZIP'}
         </button>
       </div>
-      <p className="hint">Chỉ tải nội dung bạn có quyền sử dụng. Có thể chuyển tab trong lúc crawl, nhưng đừng đóng trang này.</p>
+      <p className="hint">
+        {usingImportedEpub
+          ? 'Nội dung chương được chuẩn hóa khi xuất; định dạng và ảnh nhúng trong chương gốc có thể không được giữ lại.'
+          : 'Chỉ tải nội dung bạn có quyền sử dụng. Có thể chuyển tab trong lúc crawl, nhưng đừng đóng trang này.'}
+      </p>
     </main>
   )
 }

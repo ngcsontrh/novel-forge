@@ -53,6 +53,23 @@ header p {
   min-width: 0;
 }
 
+.upload-row {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  border-top: 1px solid #eee7de;
+  padding-top: 13px;
+}
+
+.upload-row label {
+  margin: 0;
+}
+
+.upload-row input {
+  min-width: 0;
+  font-size: 12px;
+}
+
 .secondary {
   flex: 0 0 auto;
   border: 1px solid #dacabd;

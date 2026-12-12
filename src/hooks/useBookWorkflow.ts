@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { DEFAULT_CRAWL_DELAY_MS, isSupportedBookUrl } from '~/config'
-import { buildEpub, safeFilename } from '~/epub'
+import { buildEpub, readEpub, safeFilename } from '~/epub'
 import { buildTextArchive, safeZipFilename } from '~/export/textArchive'
 import { findInitialBookUrl, rememberBookUrl, saveBlob } from '~/services/browser'
 import { loadSavedBook, loadStoredChapters, saveBook, saveStoredChapter } from '~/services/bookStorage'
@@ -38,9 +38,11 @@ export function useBookWorkflow() {
   const [error, setError] = useState('')
   const [canResume, setCanResume] = useState(false)
   const downloadedChapters = useRef(new Map<string, Chapter>())
+  const importedChapters = useRef<Map<string, Chapter> | undefined>(undefined)
   const resumeOperation = useRef<'inspect' | 'download'>('inspect')
   const resumeExportFormat = useRef<ExportFormat>('epub')
   const initialized = useRef(false)
+  const [usingImportedEpub, setUsingImportedEpub] = useState(false)
 
   const selectedChapters = useMemo(
     () => chapters.filter((chapter) => selectedChapterUrls.has(chapter.url)),
@@ -68,6 +70,8 @@ export function useBookWorkflow() {
     resumeVerification = false,
     refreshFromSource = false,
   ) {
+    importedChapters.current = undefined
+    setUsingImportedEpub(false)
     setLoading(true)
     setError('')
     setProgress(resumeVerification ? 'Đang tiếp tục xác minh…' : 'Đang đọc thông tin truyện…')
@@ -101,6 +105,44 @@ export function useBookWorkflow() {
     }
   }
 
+  async function readUploadedEpub(file: File) {
+    importedChapters.current = undefined
+    setUsingImportedEpub(false)
+    setLoading(true)
+    setError('')
+    setProgress('Đang đọc thông tin và chương trong EPUB…')
+    try {
+      const imported = await readEpub(file, file.name.replace(/\.epub$/i, ''))
+      importedChapters.current = new Map(
+        imported.chapters.map((chapter) => [chapter.url, chapter]),
+      )
+      setUsingImportedEpub(true)
+      setMetadata(imported.metadata)
+      setChapters(imported.chapters.map(({ title, url, volumeTitle }) => ({
+        title,
+        url,
+        volumeTitle,
+      })))
+      setSelectedChapterUrls(new Set(imported.chapters.map((chapter) => chapter.url)))
+      setProgress(`Đã tìm thấy ${imported.chapters.length} chương trong EPUB. Bạn có thể sửa metadata trước khi xuất.`)
+    } catch (reason) {
+      setChapters([])
+      setSelectedChapterUrls(new Set())
+      setError(errorMessage(reason, 'Không thể đọc EPUB.'))
+      setProgress('')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  function switchToUrlSource() {
+    if (!usingImportedEpub) return
+    importedChapters.current = undefined
+    setUsingImportedEpub(false)
+    setChapters([])
+    setSelectedChapterUrls(new Set())
+  }
+
   async function download(format: ExportFormat = 'epub', resumeVerification = false) {
     resumeExportFormat.current = format
     setLoading(true)
@@ -108,42 +150,17 @@ export function useBookWorkflow() {
     try {
       if (resumeVerification) await resumePendingRenderedHtml()
       setCanResume(false)
-      const storedChapters = await loadStoredChapters(metadata.sourceUrl)
-      downloadedChapters.current = new Map(storedChapters.map((chapter) => [chapter.url, chapter]))
-      const storedCount = selectedChapters.filter((chapter) => downloadedChapters.current.has(chapter.url)).length
-      const chaptersToCrawl = selectedChapters.filter((chapter) => !downloadedChapters.current.has(chapter.url))
-      await crawlChapters(
-        requireSiteForBookUrl(metadata.sourceUrl),
-        chaptersToCrawl,
-        metadata.delayMs,
-        (completed, _total, chapter) => {
-          setProgress(
-            `Đang tải chương ${storedCount + completed + 1}/${selectedChapters.length}: ${chapter.title}`,
-          )
-        },
-        metadata.randomDelayMs,
-        async (chapter) => {
-          downloadedChapters.current.set(chapter.url, chapter)
-          await saveStoredChapter(metadata.sourceUrl, chapter)
-        },
-      )
-
-      const crawled = selectedChapters
-        .map((chapter) => downloadedChapters.current.get(chapter.url))
-        .filter((chapter): chapter is Chapter => Boolean(chapter))
-      if (crawled.length !== selectedChapters.length) {
-        throw new Error('Một số chương chưa tải xong; hãy tiếp tục tải để thử lại.')
-      }
+      const exportChapters = await prepareSelectedChapters()
 
       setProgress(format === 'epub' ? 'Đang đóng gói EPUB…' : 'Đang đóng gói các chương vào ZIP…')
       const blob = format === 'epub'
-        ? await buildEpub(metadata, crawled)
-        : await buildTextArchive(crawled)
+        ? await buildEpub(metadata, exportChapters)
+        : await buildTextArchive(exportChapters)
       await saveBlob(
         blob,
         format === 'epub' ? safeFilename(metadata.title) : safeZipFilename(metadata.title),
       )
-      setProgress(`Hoàn tất ${selectedChapters.length} chương.`)
+      setProgress(`Hoàn tất ${exportChapters.length} chương.`)
     } catch (reason) {
       setError(errorMessage(reason, `Không thể tạo ${format === 'epub' ? 'EPUB' : 'ZIP'}.`))
       setCanResume(reason instanceof PendingVerificationError)
@@ -154,6 +171,48 @@ export function useBookWorkflow() {
       await releaseResourceLoader()
       setLoading(false)
     }
+  }
+
+  async function prepareSelectedChapters() {
+    if (importedChapters.current) {
+      const imported = selectedChapters
+        .map((chapter) => importedChapters.current?.get(chapter.url))
+        .filter((chapter): chapter is Chapter => Boolean(chapter))
+      if (imported.length !== selectedChapters.length) {
+        throw new Error('Không tìm thấy nội dung của một số chương trong EPUB.')
+      }
+      return imported
+    }
+
+    const storedChapters = await loadStoredChapters(metadata.sourceUrl)
+    downloadedChapters.current = new Map(storedChapters.map((chapter) => [chapter.url, chapter]))
+    const storedCount = selectedChapters
+      .filter((chapter) => downloadedChapters.current.has(chapter.url)).length
+    const chaptersToCrawl = selectedChapters
+      .filter((chapter) => !downloadedChapters.current.has(chapter.url))
+    await crawlChapters(
+      requireSiteForBookUrl(metadata.sourceUrl),
+      chaptersToCrawl,
+      metadata.delayMs,
+      (completed, _total, chapter) => {
+        setProgress(
+          `Đang tải chương ${storedCount + completed + 1}/${selectedChapters.length}: ${chapter.title}`,
+        )
+      },
+      metadata.randomDelayMs,
+      async (chapter) => {
+        downloadedChapters.current.set(chapter.url, chapter)
+        await saveStoredChapter(metadata.sourceUrl, chapter)
+      },
+    )
+
+    const chaptersWithContent = selectedChapters
+      .map((chapter) => downloadedChapters.current.get(chapter.url))
+      .filter((chapter): chapter is Chapter => Boolean(chapter))
+    if (chaptersWithContent.length !== selectedChapters.length) {
+      throw new Error('Một số chương chưa tải xong; hãy tiếp tục tải để thử lại.')
+    }
+    return chaptersWithContent
   }
 
   function continueAfterVerification() {
@@ -173,9 +232,12 @@ export function useBookWorkflow() {
     metadata,
     progress,
     ready,
+    readUploadedEpub,
     selectedChapterUrls,
     setError,
     setSelectedChapterUrls,
+    switchToUrlSource,
+    usingImportedEpub,
     updateMetadata,
   }
 }

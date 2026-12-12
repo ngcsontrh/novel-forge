@@ -3,7 +3,7 @@ import test from 'node:test'
 import JSZip from 'jszip'
 import { navigationDocument } from '~/epub/documents'
 import type { EpubChapter, EpubVolume } from '~/epub/model'
-import { buildEpub, safeFilename } from '~/epub'
+import { buildEpub, readEpub, safeFilename } from '~/epub'
 import type { BookMetadata, Chapter } from '~/types'
 
 const metadata: BookMetadata = {
@@ -88,4 +88,55 @@ test('lists chapters directly when the catalog has a single volume group', () =>
 test('creates an operating-system-safe EPUB filename', () => {
   assert.equal(safeFilename('  Tên: truyện?  '), 'Tên truyện.epub')
   assert.equal(safeFilename('<>:"/\\|?*\u0000'), 'truyen.epub')
+})
+
+test('reads EPUB metadata and chapters in spine order for the normal export workflow', async () => {
+  const source = new JSZip()
+  source.file('META-INF/container.xml', '<?xml version="1.0"?><container>'
+    + '<rootfiles><rootfile full-path="OPS/book.opf"/></rootfiles></container>')
+  source.file('mimetype', 'application/epub+zip')
+  source.file('OPS/book.opf', `<?xml version="1.0"?>
+    <package><metadata>
+      <dc:title>Truyện &amp; Tên</dc:title>
+      <dc:creator>Tác giả</dc:creator>
+      <dc:description>Mô tả sách</dc:description>
+      <dc:source>https://example.com/book</dc:source>
+      <dc:subject>Fantasy</dc:subject><dc:subject>Adventure</dc:subject>
+      <meta name="cover" content="cover-image"/>
+    </metadata><manifest>
+      <item id="cover-page" href="Text/cover.xhtml" media-type="application/xhtml+xml"/>
+      <item id="one" href="Text/one.xhtml" media-type="application/xhtml+xml"/>
+      <item id="two" href="Text/two.xhtml" media-type="application/xhtml+xml"/>
+      <item id="cover-image" href="../Images/cover.png" media-type="image/png"/>
+    </manifest><spine><itemref idref="cover-page"/><itemref idref="two"/><itemref idref="one"/></spine></package>`)
+  source.file('OPS/Text/cover.xhtml', '<html><body><svg><path d="M0 0"/></svg></body></html>')
+  source.file('OPS/Text/one.xhtml', '<html><head><title>One</title></head><body><p>First</p></body></html>')
+  source.file('OPS/Text/two.xhtml', '<html><head><title>Two</title></head>'
+    + '<body><p>Second <strong>chapter</strong></p></body></html>')
+  source.file('Images/cover.png', new Uint8Array([1, 2, 3]))
+
+  const imported = await readEpub(await source.generateAsync({ type: 'blob' }), 'Fallback title')
+  assert.equal(imported.metadata.title, 'Truyện & Tên')
+  assert.equal(imported.metadata.author, 'Tác giả')
+  assert.equal(imported.metadata.sourceUrl, 'https://example.com/book')
+  assert.equal(imported.metadata.tags, 'Fantasy, Adventure')
+  assert.equal(imported.metadata.coverUrl, 'data:image/png;base64,AQID')
+  assert.deepEqual(imported.chapters.map(({ title }) => title), ['Two', 'One'])
+  assert.match(imported.chapters[0].content, /Second <strong>chapter<\/strong>/)
+
+  const exported = await buildEpub(imported.metadata, imported.chapters)
+  const zip = await JSZip.loadAsync(await exported.arrayBuffer())
+  const chapter = await zip.file('OEBPS/chapter-0001.xhtml')!.async('string')
+  assert.match(chapter, /<p>Second chapter<\/p>/)
+  assert.doesNotMatch(chapter, /<strong>/)
+})
+
+test('rejects invalid EPUB uploads with a clear error', async () => {
+  const source = new JSZip()
+  source.file('mimetype', 'text/plain')
+
+  await assert.rejects(
+    readEpub(await source.generateAsync({ type: 'blob' })),
+    /không phải EPUB hợp lệ/,
+  )
 })

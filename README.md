@@ -23,6 +23,8 @@ website.
 - Downloads chapter images for offline reading.
 - Packages metadata, navigation, cover art, chapters, and images into one EPUB
   3 file.
+- Imports chapters and metadata from an existing EPUB into the same editing and
+  export workflow used for crawled books.
 - Continues producing a usable ebook when a non-essential remote image cannot
   be downloaded.
 
@@ -58,6 +60,12 @@ extension while the development server is running.
 4. Choose the volumes and chapters to include.
 5. Adjust the delay between chapter requests if needed.
 6. Generate and download the EPUB.
+
+To import an existing book instead, choose its `.epub` file and select
+**Đọc EPUB**. NovelForge reads its metadata, cover, and chapters into the same
+editing and chapter-selection workflow. Export uses the normal NovelForge
+pipeline, which normalizes chapter content; EPUB export may not preserve
+original styling or embedded chapter images.
 
 NovelForge performs the crawl from its configuration tab. You may switch to
 another tab during the process, but keep the configuration tab open until the
