@@ -16,7 +16,7 @@ export function ChapterSelector({ chapters, selectedUrls, onChange }: ChapterSel
     <section className="card chapter-options">
       <div className="section-title chapter-heading">
         <div>
-          <h2>Chương đưa vào EPUB</h2>
+          <h2>Chọn chương xuất</h2>
           <p>Đã chọn {selectedUrls.size}/{chapters.length} chương</p>
         </div>
         <div className="chapter-actions">

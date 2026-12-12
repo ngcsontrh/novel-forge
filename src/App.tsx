@@ -10,16 +10,22 @@ function App() {
     chapters,
     canResume,
     continueAfterVerification,
+    completeEditing,
     download,
+    editHistory,
     error,
+    historyOpen,
     inspect,
     loading,
     metadata,
+    openEditHistory,
     progress,
     ready,
     readUploadedEpub,
+    restoreEdit,
     selectedChapterUrls,
     setError,
+    setHistoryOpen,
     setSelectedChapterUrls,
     switchToUrlSource,
     usingImportedEpub,
@@ -94,6 +100,13 @@ function App() {
       )}
 
       <div className="export-actions">
+        <button
+          className="edit-action"
+          onClick={() => void completeEditing()}
+          disabled={loading || !metadata.title.trim() || selectedChapterUrls.size === 0}
+        >
+          {loading ? 'Đang lưu…' : 'Hoàn tất biên tập'}
+        </button>
         <button className="download" onClick={() => void download('epub')} disabled={!ready}>
           <span>↓</span>{loading ? 'Đang xử lý…' : 'Tạo và tải EPUB'}
         </button>
@@ -101,6 +114,36 @@ function App() {
           <span>↓</span>{loading ? 'Đang xử lý…' : 'Tải chương dạng ZIP'}
         </button>
       </div>
+      <button className="history-action" onClick={() => void openEditHistory()} disabled={loading}>
+        Lịch sử biên tập
+      </button>
+      {historyOpen && (
+        <div className="history-overlay" onMouseDown={(event) => {
+          if (event.target === event.currentTarget) setHistoryOpen(false)
+        }}>
+          <section className="history-dialog" role="dialog" aria-modal="true" aria-labelledby="history-title">
+            <div className="history-heading">
+              <h2 id="history-title">Lịch sử biên tập</h2>
+              <button className="secondary" onClick={() => setHistoryOpen(false)}>Đóng</button>
+            </div>
+            {editHistory.length === 0
+              ? <p className="empty-history">Chưa có bản biên tập nào được lưu.</p>
+              : <ul className="history-list">
+                {editHistory.map((entry) => (
+                  <li key={entry.id}>
+                    <button className="history-entry" onClick={() => restoreEdit(entry)}>
+                      <strong>{entry.metadata.title || 'Chưa đặt tên'}</strong>
+                      <span>
+                        {new Date(entry.editedAt).toLocaleString()} · {entry.chapters.length} chương · {entry.sourceType === 'epub' ? 'EPUB' : 'URL'}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            }
+          </section>
+        </div>
+      )}
       <p className="hint">
         {usingImportedEpub
           ? 'Nội dung chương được chuẩn hóa khi xuất; định dạng và ảnh nhúng trong chương gốc có thể không được giữ lại.'

@@ -1,9 +1,10 @@
-import type { Chapter, ScrapedBook } from '~/types'
+import type { Chapter, EditHistoryEntry, ScrapedBook } from '~/types'
 
 const DATABASE_NAME = 'novelforge'
-const DATABASE_VERSION = 2
+const DATABASE_VERSION = 3
 const CHAPTER_STORE_NAME = 'crawled-chapters'
 const BOOK_STORE_NAME = 'saved-books'
+const EDIT_HISTORY_STORE_NAME = 'edit-history'
 const SOURCE_URL_INDEX = 'source-url'
 
 interface StoredChapter {
@@ -83,6 +84,34 @@ export async function saveStoredChapter(sourceUrl: string, chapter: Chapter): Pr
   })
 }
 
+export async function loadEditHistory(): Promise<EditHistoryEntry[]> {
+  const database = await openDatabase()
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction(EDIT_HISTORY_STORE_NAME, 'readonly')
+    const request = transaction.objectStore(EDIT_HISTORY_STORE_NAME).getAll()
+    let entries: EditHistoryEntry[] = []
+
+    request.onsuccess = () => {
+      entries = (request.result as EditHistoryEntry[])
+        .sort((left, right) => right.editedAt - left.editedAt)
+    }
+    transaction.oncomplete = () => resolve(entries)
+    transaction.onerror = () => reject(transaction.error ?? new Error('Không đọc được lịch sử biên tập.'))
+    transaction.onabort = () => reject(transaction.error ?? new Error('Đọc lịch sử biên tập bị hủy.'))
+  })
+}
+
+export async function saveEditHistory(entry: EditHistoryEntry): Promise<void> {
+  const database = await openDatabase()
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction(EDIT_HISTORY_STORE_NAME, 'readwrite')
+    transaction.objectStore(EDIT_HISTORY_STORE_NAME).put(entry)
+    transaction.oncomplete = () => resolve()
+    transaction.onerror = () => reject(transaction.error ?? new Error('Không lưu được bản biên tập.'))
+    transaction.onabort = () => reject(transaction.error ?? new Error('Lưu bản biên tập bị hủy.'))
+  })
+}
+
 function openDatabase(): Promise<IDBDatabase> {
   if (databasePromise) return databasePromise
 
@@ -96,6 +125,9 @@ function openDatabase(): Promise<IDBDatabase> {
       }
       if (!database.objectStoreNames.contains(BOOK_STORE_NAME)) {
         database.createObjectStore(BOOK_STORE_NAME, { keyPath: 'sourceUrl' })
+      }
+      if (!database.objectStoreNames.contains(EDIT_HISTORY_STORE_NAME)) {
+        database.createObjectStore(EDIT_HISTORY_STORE_NAME, { keyPath: 'id' })
       }
     }
     request.onsuccess = () => {

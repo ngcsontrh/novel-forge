@@ -23,3 +23,13 @@ export interface ScrapedBook {
   metadata: BookMetadata
   chapters: ChapterLink[]
 }
+
+export interface EditHistoryEntry {
+  id: string
+  editedAt: number
+  sourceType: 'url' | 'epub'
+  metadata: BookMetadata
+  chapters: ChapterLink[]
+  selectedChapterUrls: string[]
+  chapterContents: Chapter[]
+}

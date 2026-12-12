@@ -3,7 +3,14 @@ import { DEFAULT_CRAWL_DELAY_MS, isSupportedBookUrl } from '~/config'
 import { buildEpub, readEpub, safeFilename } from '~/epub'
 import { buildTextArchive, safeZipFilename } from '~/export/textArchive'
 import { findInitialBookUrl, rememberBookUrl, saveBlob } from '~/services/browser'
-import { loadSavedBook, loadStoredChapters, saveBook, saveStoredChapter } from '~/services/bookStorage'
+import {
+  loadEditHistory as readEditHistory,
+  loadSavedBook,
+  loadStoredChapters,
+  saveBook,
+  saveEditHistory,
+  saveStoredChapter,
+} from '~/services/bookStorage'
 import { crawlChapters } from '~/services/chapterCrawler'
 import {
   PendingVerificationError,
@@ -11,7 +18,7 @@ import {
   resumePendingRenderedHtml,
 } from '~/services/resourceLoader'
 import { requireSiteForBookUrl } from '~/sites'
-import type { BookMetadata, Chapter, ChapterLink } from '~/types'
+import type { BookMetadata, Chapter, ChapterLink, EditHistoryEntry } from '~/types'
 
 const INITIAL_METADATA: BookMetadata = {
   sourceUrl: '',
@@ -38,17 +45,23 @@ export function useBookWorkflow() {
   const [error, setError] = useState('')
   const [canResume, setCanResume] = useState(false)
   const downloadedChapters = useRef(new Map<string, Chapter>())
-  const importedChapters = useRef<Map<string, Chapter> | undefined>(undefined)
+  const availableChapters = useRef(new Map<string, Chapter>())
+  const activeEditionId = useRef<string | undefined>(undefined)
   const resumeOperation = useRef<'inspect' | 'download'>('inspect')
   const resumeExportFormat = useRef<ExportFormat>('epub')
   const initialized = useRef(false)
   const [usingImportedEpub, setUsingImportedEpub] = useState(false)
+  const [editingComplete, setEditingComplete] = useState(false)
+  const [editHistory, setEditHistory] = useState<EditHistoryEntry[]>([])
+  const [historyOpen, setHistoryOpen] = useState(false)
 
   const selectedChapters = useMemo(
     () => chapters.filter((chapter) => selectedChapterUrls.has(chapter.url)),
     [chapters, selectedChapterUrls],
   )
-  const ready = Boolean(metadata.title.trim() && selectedChapterUrls.size && !loading)
+  const ready = Boolean(
+    editingComplete && metadata.title.trim() && selectedChapterUrls.size && !loading,
+  )
 
   useEffect(() => {
     if (initialized.current) return
@@ -62,7 +75,21 @@ export function useBookWorkflow() {
   }, [])
 
   function updateMetadata<K extends keyof BookMetadata>(key: K, value: BookMetadata[K]) {
+    if (key === 'sourceUrl' && value !== metadata.sourceUrl) {
+      availableChapters.current.clear()
+      downloadedChapters.current.clear()
+    }
     setMetadata((current) => ({ ...current, [key]: value }))
+    if (editingComplete) setProgress('Có thay đổi chưa lưu. Hãy lưu biên tập để bật lại nút xuất.')
+    setEditingComplete(false)
+    activeEditionId.current = undefined
+  }
+
+  function updateSelectedChapterUrls(urls: Set<string>) {
+    setSelectedChapterUrls(urls)
+    if (editingComplete) setProgress('Có thay đổi chưa lưu. Hãy lưu biên tập để bật lại nút xuất.')
+    setEditingComplete(false)
+    activeEditionId.current = undefined
   }
 
   async function inspect(
@@ -70,7 +97,9 @@ export function useBookWorkflow() {
     resumeVerification = false,
     refreshFromSource = false,
   ) {
-    importedChapters.current = undefined
+    availableChapters.current.clear()
+    activeEditionId.current = undefined
+    setEditingComplete(false)
     setUsingImportedEpub(false)
     setLoading(true)
     setError('')
@@ -91,7 +120,7 @@ export function useBookWorkflow() {
       setChapters(book.chapters)
       setSelectedChapterUrls(new Set(book.chapters.map((chapter) => chapter.url)))
       await rememberBookUrl(book.metadata.sourceUrl)
-      setProgress(`Đã tìm thấy ${book.chapters.length} chương. Bạn có thể sửa metadata trước khi tải.`)
+      setProgress(`Đã tìm thấy ${book.chapters.length} chương. Biên tập thông tin rồi lưu bản biên tập để bật nút xuất.`)
     } catch (reason) {
       setChapters([])
       setSelectedChapterUrls(new Set())
@@ -106,14 +135,16 @@ export function useBookWorkflow() {
   }
 
   async function readUploadedEpub(file: File) {
-    importedChapters.current = undefined
+    availableChapters.current.clear()
+    activeEditionId.current = undefined
+    setEditingComplete(false)
     setUsingImportedEpub(false)
     setLoading(true)
     setError('')
     setProgress('Đang đọc thông tin và chương trong EPUB…')
     try {
       const imported = await readEpub(file, file.name.replace(/\.epub$/i, ''))
-      importedChapters.current = new Map(
+      availableChapters.current = new Map(
         imported.chapters.map((chapter) => [chapter.url, chapter]),
       )
       setUsingImportedEpub(true)
@@ -124,7 +155,7 @@ export function useBookWorkflow() {
         volumeTitle,
       })))
       setSelectedChapterUrls(new Set(imported.chapters.map((chapter) => chapter.url)))
-      setProgress(`Đã tìm thấy ${imported.chapters.length} chương trong EPUB. Bạn có thể sửa metadata trước khi xuất.`)
+      setProgress(`Đã tìm thấy ${imported.chapters.length} chương trong EPUB. Biên tập thông tin rồi lưu bản biên tập để bật nút xuất.`)
     } catch (reason) {
       setChapters([])
       setSelectedChapterUrls(new Set())
@@ -137,10 +168,76 @@ export function useBookWorkflow() {
 
   function switchToUrlSource() {
     if (!usingImportedEpub) return
-    importedChapters.current = undefined
+    availableChapters.current.clear()
+    activeEditionId.current = undefined
+    setEditingComplete(false)
     setUsingImportedEpub(false)
     setChapters([])
     setSelectedChapterUrls(new Set())
+  }
+
+  async function completeEditing() {
+    setLoading(true)
+    setError('')
+    setProgress('Đang lưu bản biên tập…')
+    try {
+      const chapterContents = new Map(availableChapters.current)
+      if (!usingImportedEpub && metadata.sourceUrl.trim()) {
+        const stored = await loadStoredChapters(metadata.sourceUrl)
+        stored.forEach((chapter) => chapterContents.set(chapter.url, chapter))
+      }
+
+      const entry: EditHistoryEntry = {
+        id: crypto.randomUUID(),
+        editedAt: Date.now(),
+        sourceType: usingImportedEpub ? 'epub' : 'url',
+        metadata: { ...metadata },
+        chapters: [...chapters],
+        selectedChapterUrls: [...selectedChapterUrls],
+        chapterContents: [...chapterContents.values()],
+      }
+      await saveEditHistory(entry)
+      activeEditionId.current = entry.id
+      setEditingComplete(true)
+      setProgress('Đã lưu bản biên tập. Bạn có thể tạo EPUB hoặc ZIP.')
+    } catch (reason) {
+      setError(errorMessage(reason, 'Không thể lưu bản biên tập.'))
+      setProgress('')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  async function openEditHistory() {
+    setLoading(true)
+    setError('')
+    setProgress('Đang tải lịch sử biên tập…')
+    try {
+      const entries = await readEditHistory()
+      setEditHistory(entries)
+      setHistoryOpen(true)
+      setProgress(`Đã tải ${entries.length} bản biên tập.`)
+    } catch (reason) {
+      setError(errorMessage(reason, 'Không thể đọc lịch sử biên tập.'))
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  function restoreEdit(entry: EditHistoryEntry) {
+    availableChapters.current = new Map(
+      entry.chapterContents.map((chapter) => [chapter.url, chapter]),
+    )
+    downloadedChapters.current = new Map(availableChapters.current)
+    activeEditionId.current = entry.id
+    setMetadata(entry.metadata)
+    setChapters(entry.chapters)
+    setSelectedChapterUrls(new Set(entry.selectedChapterUrls))
+    setUsingImportedEpub(entry.sourceType === 'epub')
+    setEditingComplete(true)
+    setHistoryOpen(false)
+    setError('')
+    setProgress(`Đã mở bản biên tập ngày ${new Date(entry.editedAt).toLocaleString()}.`)
   }
 
   async function download(format: ExportFormat = 'epub', resumeVerification = false) {
@@ -174,9 +271,9 @@ export function useBookWorkflow() {
   }
 
   async function prepareSelectedChapters() {
-    if (importedChapters.current) {
+    if (usingImportedEpub) {
       const imported = selectedChapters
-        .map((chapter) => importedChapters.current?.get(chapter.url))
+        .map((chapter) => availableChapters.current.get(chapter.url))
         .filter((chapter): chapter is Chapter => Boolean(chapter))
       if (imported.length !== selectedChapters.length) {
         throw new Error('Không tìm thấy nội dung của một số chương trong EPUB.')
@@ -186,6 +283,7 @@ export function useBookWorkflow() {
 
     const storedChapters = await loadStoredChapters(metadata.sourceUrl)
     downloadedChapters.current = new Map(storedChapters.map((chapter) => [chapter.url, chapter]))
+    storedChapters.forEach((chapter) => availableChapters.current.set(chapter.url, chapter))
     const storedCount = selectedChapters
       .filter((chapter) => downloadedChapters.current.has(chapter.url)).length
     const chaptersToCrawl = selectedChapters
@@ -202,6 +300,7 @@ export function useBookWorkflow() {
       metadata.randomDelayMs,
       async (chapter) => {
         downloadedChapters.current.set(chapter.url, chapter)
+        availableChapters.current.set(chapter.url, chapter)
         await saveStoredChapter(metadata.sourceUrl, chapter)
       },
     )
@@ -212,7 +311,22 @@ export function useBookWorkflow() {
     if (chaptersWithContent.length !== selectedChapters.length) {
       throw new Error('Một số chương chưa tải xong; hãy tiếp tục tải để thử lại.')
     }
+
+    await persistActiveEdition()
     return chaptersWithContent
+  }
+
+  async function persistActiveEdition() {
+    if (!activeEditionId.current) return
+    await saveEditHistory({
+      id: activeEditionId.current,
+      editedAt: Date.now(),
+      sourceType: 'url',
+      metadata: { ...metadata },
+      chapters: [...chapters],
+      selectedChapterUrls: [...selectedChapterUrls],
+      chapterContents: [...availableChapters.current.values()],
+    })
   }
 
   function continueAfterVerification() {
@@ -224,18 +338,24 @@ export function useBookWorkflow() {
   return {
     canResume,
     chapters,
+    completeEditing,
     continueAfterVerification,
     download,
+    editHistory,
     error,
+    historyOpen,
     inspect,
     loading,
     metadata,
+    openEditHistory,
     progress,
     ready,
     readUploadedEpub,
+    restoreEdit,
     selectedChapterUrls,
     setError,
-    setSelectedChapterUrls,
+    setSelectedChapterUrls: updateSelectedChapterUrls,
+    setHistoryOpen,
     switchToUrlSource,
     usingImportedEpub,
     updateMetadata,

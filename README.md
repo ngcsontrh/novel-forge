@@ -25,6 +25,8 @@ website.
   3 file.
 - Imports chapters and metadata from an existing EPUB into the same editing and
   export workflow used for crawled books.
+- Saves completed edits and processed chapters in IndexedDB, and lets you
+  restore a previous edit from the editing history.
 - Continues producing a usable ebook when a non-essential remote image cannot
   be downloaded.
 
@@ -59,7 +61,9 @@ extension while the development server is running.
 3. Review and edit the detected book information.
 4. Choose the volumes and chapters to include.
 5. Adjust the delay between chapter requests if needed.
-6. Generate and download the EPUB.
+6. Select **Hoàn tất biên tập** to save the edit and enable exports.
+7. Generate and download the EPUB or ZIP. Use **Lịch sử biên tập** to restore a
+   saved edit, including its chapter selection and any crawled chapter content.
 
 To import an existing book instead, choose its `.epub` file and select
 **Đọc EPUB**. NovelForge reads its metadata, cover, and chapters into the same

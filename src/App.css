@@ -149,10 +149,11 @@ h2 {
 
 .export-actions {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
 }
 
+.edit-action,
 .download {
   display: flex;
   align-items: center;
@@ -166,6 +167,16 @@ h2 {
   box-shadow: 0 5px 14px #79583d35;
 }
 
+.edit-action {
+  background: #526b50;
+  box-shadow: 0 5px 14px #526b5035;
+}
+
+.edit-action:not(:disabled):hover {
+  background: #435b41;
+  transform: translateY(-1px);
+}
+
 .download:not(:disabled):hover {
   background: #684932;
   transform: translateY(-1px);
@@ -174,6 +185,89 @@ h2 {
 .download span {
   font-size: 19px;
   line-height: 1;
+}
+
+.history-action {
+  display: block;
+  width: 100%;
+  margin-top: 9px;
+  border: 1px solid #dacabd;
+  border-radius: 9px;
+  background: #f4ede5;
+  padding: 9px 13px;
+  color: #684b35;
+}
+
+.history-action:not(:disabled):hover {
+  background: #eadfd3;
+}
+
+.history-overlay {
+  position: fixed;
+  z-index: 5;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  background: #29252180;
+  padding: 18px;
+}
+
+.history-dialog {
+  width: min(520px, 100%);
+  max-height: min(80vh, 640px);
+  overflow: auto;
+  border: 1px solid #e5dcd1;
+  border-radius: 14px;
+  background: #fffdf9;
+  padding: 16px;
+  box-shadow: 0 16px 48px #29252140;
+}
+
+.history-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid #eee7de;
+  padding-bottom: 12px;
+}
+
+.history-list {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history-entry {
+  display: grid;
+  gap: 5px;
+  width: 100%;
+  border: 1px solid #eee7de;
+  border-radius: 9px;
+  background: #fff;
+  padding: 11px;
+  color: #3c3028;
+  text-align: left;
+}
+
+.history-entry:not(:disabled):hover {
+  border-color: #b89a7b;
+  background: #faf6f0;
+}
+
+.history-entry span,
+.empty-history {
+  color: #87786b;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.empty-history {
+  margin: 16px 0 4px;
+  text-align: center;
 }
 
 .hint {
