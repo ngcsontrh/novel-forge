@@ -44,6 +44,15 @@ ${chapters.map((chapter) => `<item id="${chapter.id}" href="${chapter.file}" med
 }
 
 export function navigationDocument(volumes: EpubVolume[]) {
+  if (volumes.length <= 1) {
+    const items = volumes.flatMap((volume) => volume.chapters)
+      .map((chapter) =>
+        `<li><a href="${chapter.file}">${escapeXml(chapter.title)}</a></li>`,
+      )
+      .join('')
+    return xhtml('Mục lục', `<nav epub:type="toc" xmlns:epub="http://www.idpf.org/2007/ops"><h1>Mục lục</h1><ol>${items}</ol></nav>`)
+  }
+
   const items = volumes.map((volume) =>
     `<li><span>${escapeXml(volume.title)}</span><ol>`
     + volume.chapters.map((chapter) =>

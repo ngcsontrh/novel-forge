@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import JSZip from 'jszip'
+import { navigationDocument } from '~/epub/documents'
+import type { EpubChapter, EpubVolume } from '~/epub/model'
 import { buildEpub, safeFilename } from '~/epub'
 import type { BookMetadata, Chapter } from '~/types'
 
@@ -68,6 +70,19 @@ test('exports EPUB chapter content without source HTML styling', async () => {
 
   assert.match(chapter, /<p>Nội dung quan trọng\.<\/p><p>Dòng<br\/>mới &amp; nguyên vẹn\.<\/p>/)
   assert.doesNotMatch(chapter, /color:red|<style>|<strong>/)
+})
+
+test('lists chapters directly when the catalog has a single volume group', () => {
+  const epubChapters: EpubChapter[] = chapters.map((chapter, index) => ({
+    ...chapter,
+    id: `chapter-${index + 1}`,
+    file: `chapter-${String(index + 1).padStart(4, '0')}.xhtml`,
+  }))
+  const volume: EpubVolume = { title: 'Tập 1', chapters: epubChapters }
+  const navigation = navigationDocument([volume])
+
+  assert.match(navigation, /<ol><li><a href="chapter-0001\.xhtml">Chương &lt;1&gt;<\/a><\/li>/)
+  assert.doesNotMatch(navigation, /<span>/)
 })
 
 test('creates an operating-system-safe EPUB filename', () => {
