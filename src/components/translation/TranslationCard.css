@@ -1,0 +1,94 @@
+.translation-card {
+  display: grid;
+  gap: 10px;
+}
+
+.translation-card .section-title {
+  margin-bottom: 2px;
+}
+
+.translation-card .section-title > .translation-badge {
+  background: var(--border);
+  color: var(--heading-secondary);
+}
+
+.translation-card .section-title > .translation-badge.online {
+  background: var(--green);
+  color: #fff;
+}
+
+.translation-card .section-title > .translation-badge.offline {
+  background: var(--error-bg);
+  color: var(--error-text);
+}
+
+.translation-card .section-title > .translation-badge.checking {
+  background: var(--focus);
+  color: #fff;
+}
+
+.translation-field {
+  display: grid;
+  gap: 6px;
+}
+
+.translation-field label {
+  margin-top: 0;
+}
+
+.translation-lang-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.translation-row {
+  display: flex;
+  gap: 8px;
+}
+
+.translation-row input {
+  min-width: 0;
+}
+
+.translation-row .secondary {
+  min-width: 124px;
+  white-space: nowrap;
+}
+
+.translation-error {
+  margin: 0;
+  color: var(--error-text);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.translation-empty,
+.translation-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.translation-actions {
+  display: grid;
+  gap: 6px;
+  border-top: 1px solid var(--border-soft);
+  padding-top: 10px;
+}
+
+.translation-batch-btn {
+  width: 100%;
+  height: 40px;
+}
+
+@media (max-width: 520px) {
+  .translation-row {
+    flex-direction: column;
+  }
+
+  .translation-lang-grid {
+    grid-template-columns: 1fr;
+  }
+}

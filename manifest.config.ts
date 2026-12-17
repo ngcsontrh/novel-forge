@@ -27,6 +27,8 @@ export default defineManifest({
   },
   permissions: ["downloads", "storage", "activeTab", "scripting"],
   host_permissions: [
+    "http://127.0.0.1/*",
+    "http://localhost/*",
     "https://ln.hako.vn/*",
     "https://docln.sbs/*",
     "https://i.hako.vip/*",

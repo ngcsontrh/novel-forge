@@ -3,13 +3,19 @@ import "~/components/book/CoverEditor.css";
 
 interface CoverEditorProps {
   coverUrl?: string;
+  disabled: boolean;
   onChange: (coverUrl: string | undefined) => void;
   onError: (message: string) => void;
 }
 
 const COVER_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 
-export function CoverEditor({ coverUrl, onChange, onError }: CoverEditorProps) {
+export function CoverEditor({
+  coverUrl,
+  disabled,
+  onChange,
+  onError,
+}: CoverEditorProps) {
   const { t } = useI18n();
 
   function upload(file: File | undefined) {
@@ -51,6 +57,7 @@ export function CoverEditor({ coverUrl, onChange, onError }: CoverEditorProps) {
           <input
             type="file"
             accept={COVER_TYPES.join(",")}
+            disabled={disabled}
             onChange={(event) => {
               upload(event.target.files?.[0]);
               event.target.value = "";
@@ -61,6 +68,7 @@ export function CoverEditor({ coverUrl, onChange, onError }: CoverEditorProps) {
           <button
             type="button"
             className="cover-remove"
+            disabled={disabled}
             onClick={() => onChange(undefined)}
           >
             {t.book.coverRemove}

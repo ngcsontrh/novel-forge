@@ -12,17 +12,33 @@ import {
   collectSelectedChapters,
   fetchChapterContent,
 } from "~/services/chapterContent";
+import { translateChapterBatch } from "~/services/chapterTranslator";
 import {
   releaseResourceLoader,
   resumePendingRenderedHtml,
 } from "~/services/resourceLoader";
 import { saveStoredChapter } from "~/services/storage";
 import type {
+  TranslationLanguage,
+  TranslationModel,
+  TranslationProvider,
+  TranslationProviderConfig,
+} from "~/translation";
+import type {
   BookMetadata,
   Chapter,
   ChapterLink,
   EditHistoryEntry,
 } from "~/types";
+
+export interface TranslationTarget {
+  provider: TranslationProvider;
+  config: TranslationProviderConfig;
+  model: TranslationModel;
+  sourceLanguage: TranslationLanguage;
+  targetLanguage: TranslationLanguage;
+  batchSize: number;
+}
 
 export function useBookWorkflow(
   locale: AppLocale,
@@ -33,6 +49,7 @@ export function useBookWorkflow(
   const draft = useBookDraft();
   const history = useEditHistory();
   const initialized = useRef(false);
+  const batchTranslating = useRef(false);
 
   const canExport = Boolean(
     draft.editingComplete &&
@@ -203,6 +220,83 @@ export function useBookWorkflow(
     }
   }
 
+  async function translateSingleChapter(
+    chapter: Chapter,
+    target: TranslationTarget,
+  ): Promise<Chapter | undefined> {
+    status.beginTask(
+      t.translatingChapter(chapter.originalTitle ?? chapter.title),
+    );
+    try {
+      const [translated] = await translateChapterBatch({
+        provider: target.provider,
+        config: target.config,
+        model: target.model,
+        sourceLanguage: target.sourceLanguage,
+        targetLanguage: target.targetLanguage,
+        chapters: [chapter],
+      });
+      if (!translated) return undefined;
+      status.setProgress(t.translatedChapter(translated.title));
+      return translated;
+    } catch (reason) {
+      status.failTask(reason, t.translateChapterError);
+      status.setProgress("");
+      return undefined;
+    } finally {
+      status.finishTask();
+    }
+  }
+
+  async function translateSelectedChapters(target: TranslationTarget) {
+    if (batchTranslating.current || !draft.selectedChapters.length) return;
+    batchTranslating.current = true;
+    status.beginTask(t.translatingBatch(draft.selectedChapters.length));
+    try {
+      const chaptersToTranslate = await collectSelectedChapters({
+        sourceUrl: draft.metadata.sourceUrl,
+        selectedChapters: draft.selectedChapters,
+        usingImportedEpub: draft.usingImportedEpub,
+        delayMs: draft.metadata.delayMs,
+        randomDelayMs: draft.metadata.randomDelayMs,
+        cache: draft.chapterCache.current,
+        onProgress: (current, total, chapter) => {
+          status.setProgress(t.crawlingChapter(current, total, chapter.title));
+        },
+      });
+
+      status.setProgress(t.translatingBatch(chaptersToTranslate.length));
+      const translatedChapters = await translateChapterBatch({
+        provider: target.provider,
+        config: target.config,
+        model: target.model,
+        sourceLanguage: target.sourceLanguage,
+        targetLanguage: target.targetLanguage,
+        chapters: chaptersToTranslate,
+        batchSize: target.batchSize,
+        onProgress: (start, end, total) => {
+          status.setProgress(t.translatingBatchRange(start, end, total));
+        },
+        onBatchComplete: async (translatedBatch) => {
+          if (!draft.usingImportedEpub) {
+            for (const translated of translatedBatch) {
+              await saveStoredChapter(draft.metadata.sourceUrl, translated);
+            }
+          }
+          draft.applySavedChapters(translatedBatch);
+        },
+      });
+      status.setProgress(t.translatedBatchCompleted(translatedChapters.length));
+    } catch (reason) {
+      status.failTask(reason, t.translateBatchError);
+      status.setProgress("");
+    } finally {
+      await releaseResourceLoader();
+      batchTranslating.current = false;
+      status.finishTask();
+    }
+  }
+
   async function openEditHistory() {
     status.beginTask(t.loadingHistory);
     try {
@@ -329,6 +423,8 @@ export function useBookWorkflow(
       loadChapterForEditing,
       saveChapterEdit,
       deleteChapter,
+      translateSingleChapter,
+      translateSelectedChapters,
       download,
       continueAfterVerification,
     },

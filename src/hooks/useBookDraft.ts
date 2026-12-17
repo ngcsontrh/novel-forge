@@ -112,6 +112,23 @@ export function useBookDraft() {
     setEditingComplete(false);
   }
 
+  function applySavedChapters(updatedChapters: Chapter[]) {
+    if (!updatedChapters.length) return;
+    const titleByUrl = new Map<string, string>();
+    updatedChapters.forEach((chapter) => {
+      chapterCache.current.set(chapter.url, chapter);
+      titleByUrl.set(chapter.url, chapter.title);
+    });
+    setChapters((current) =>
+      current.map((item) => {
+        const nextTitle = titleByUrl.get(item.url);
+        return nextTitle !== undefined ? { ...item, title: nextTitle } : item;
+      }),
+    );
+    activeEditionId.current = undefined;
+    setEditingComplete(false);
+  }
+
   function removeChapter(chapterUrl: string): boolean {
     chapterCache.current.delete(chapterUrl);
     const next = removeChapterFromList(
@@ -165,6 +182,7 @@ export function useBookDraft() {
     applyImportedEpub,
     switchToUrlSource,
     applySavedChapter,
+    applySavedChapters,
     removeChapter,
     markEditingSaved,
     clearActiveEditionIfMatches,

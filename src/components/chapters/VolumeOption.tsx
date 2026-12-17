@@ -10,6 +10,7 @@ interface VolumeOptionProps {
   title: string;
   chapters: ChapterLink[];
   selectedUrls: Set<string>;
+  disabled: boolean;
   onChange: (selectedUrls: Set<string>) => void;
   onEditChapter: (chapter: ChapterLink) => void;
   onDeleteChapter: (chapter: ChapterLink) => void;
@@ -19,6 +20,7 @@ export function VolumeOption({
   title,
   chapters,
   selectedUrls,
+  disabled,
   onChange,
   onEditChapter,
   onDeleteChapter,
@@ -42,6 +44,7 @@ export function VolumeOption({
         <input
           type="checkbox"
           checked={selectedCount === chapters.length}
+          disabled={disabled}
           ref={(element) => {
             if (element)
               element.indeterminate =
@@ -63,6 +66,7 @@ export function VolumeOption({
             <input
               type="checkbox"
               checked={selectedUrls.has(chapter.url)}
+              disabled={disabled}
               aria-label={t.chapters.selectChapterAria(chapter.title)}
               onChange={() => toggleChapter(chapter.url)}
             />
@@ -74,6 +78,7 @@ export function VolumeOption({
               <button
                 className="chapter-edit"
                 type="button"
+                disabled={disabled}
                 aria-label={t.chapters.editChapterAria(chapter.title)}
                 onClick={() => onEditChapter(chapter)}
               >
@@ -82,6 +87,7 @@ export function VolumeOption({
               <button
                 className="chapter-delete"
                 type="button"
+                disabled={disabled}
                 aria-label={t.chapters.deleteChapterAria(chapter.title)}
                 onClick={() => {
                   if (window.confirm(t.chapters.confirmDelete(chapter.title))) {

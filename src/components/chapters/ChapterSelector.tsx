@@ -7,6 +7,7 @@ import "~/components/chapters/ChapterSelector.css";
 interface ChapterSelectorProps {
   chapters: ChapterLink[];
   selectedUrls: Set<string>;
+  disabled: boolean;
   onChange: (selectedUrls: Set<string>) => void;
   onEditChapter: (chapter: ChapterLink) => void;
   onDeleteChapter: (chapter: ChapterLink) => void;
@@ -15,6 +16,7 @@ interface ChapterSelectorProps {
 export function ChapterSelector({
   chapters,
   selectedUrls,
+  disabled,
   onChange,
   onEditChapter,
   onDeleteChapter,
@@ -34,13 +36,18 @@ export function ChapterSelector({
         <div className="chapter-actions">
           <button
             type="button"
+            disabled={disabled}
             onClick={() =>
               onChange(new Set(chapters.map((chapter) => chapter.url)))
             }
           >
             {t.chapters.selectAll}
           </button>
-          <button type="button" onClick={() => onChange(new Set())}>
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={() => onChange(new Set())}
+          >
             {t.chapters.deselectAll}
           </button>
         </div>
@@ -52,6 +59,7 @@ export function ChapterSelector({
             title={volume.title}
             chapters={volume.chapters}
             selectedUrls={selectedUrls}
+            disabled={disabled}
             onChange={onChange}
             onEditChapter={onEditChapter}
             onDeleteChapter={onDeleteChapter}

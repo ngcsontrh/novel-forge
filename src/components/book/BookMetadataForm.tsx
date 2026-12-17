@@ -6,6 +6,7 @@ import "~/components/book/BookMetadataForm.css";
 interface BookMetadataFormProps {
   chapterCount: number;
   metadata: BookMetadata;
+  disabled: boolean;
   onChange: <K extends keyof BookMetadata>(
     key: K,
     value: BookMetadata[K],
@@ -17,6 +18,7 @@ interface BookMetadataFormProps {
 export function BookMetadataForm({
   chapterCount,
   metadata,
+  disabled,
   onChange,
   onError,
   usingImportedEpub,
@@ -31,6 +33,7 @@ export function BookMetadataForm({
       </div>
       <CoverEditor
         coverUrl={metadata.coverUrl}
+        disabled={disabled}
         onChange={(coverUrl) => onChange("coverUrl", coverUrl)}
         onError={onError}
       />
@@ -38,12 +41,14 @@ export function BookMetadataForm({
       <input
         id="title"
         value={metadata.title}
+        disabled={disabled}
         onChange={(event) => onChange("title", event.target.value)}
       />
       <label htmlFor="author">{t.book.authorLabel}</label>
       <input
         id="author"
         value={metadata.author}
+        disabled={disabled}
         onChange={(event) => onChange("author", event.target.value)}
       />
       <label htmlFor="description">{t.book.descriptionLabel}</label>
@@ -51,6 +56,7 @@ export function BookMetadataForm({
         id="description"
         rows={4}
         value={metadata.description}
+        disabled={disabled}
         onChange={(event) => onChange("description", event.target.value)}
       />
       <label htmlFor="tags">
@@ -59,6 +65,7 @@ export function BookMetadataForm({
       <input
         id="tags"
         value={metadata.tags}
+        disabled={disabled}
         onChange={(event) => onChange("tags", event.target.value)}
       />
       {!usingImportedEpub && (
@@ -73,6 +80,7 @@ export function BookMetadataForm({
               min="0"
               step="100"
               value={metadata.delayMs}
+              disabled={disabled}
               onChange={(event) =>
                 onChange(
                   "delayMs",
@@ -92,6 +100,7 @@ export function BookMetadataForm({
               min="0"
               step="100"
               value={metadata.randomDelayMs}
+              disabled={disabled}
               onChange={(event) => {
                 const value = Number(event.target.value);
                 onChange(

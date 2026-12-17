@@ -22,12 +22,18 @@
   box-shadow: 0 16px 48px var(--dialog-shadow);
 }
 
+.chapter-edit-dialog.comparing {
+  width: min(980px, 100%);
+}
+
 .chapter-edit-heading,
-.chapter-edit-actions {
+.chapter-edit-actions,
+.chapter-edit-head-actions,
+.chapter-pane-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
 }
 
 .chapter-edit-heading {
@@ -40,12 +46,44 @@
   text-overflow: ellipsis;
 }
 
+.chapter-translated-by {
+  display: inline-block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
 .chapter-edit-dialog label {
   margin: 0;
 }
 
 .chapter-edit-dialog .secondary {
-  min-height: 40px;
+  min-height: 38px;
+}
+
+.chapter-compare-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.chapter-compare-pane {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.chapter-restore-btn {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--accent-soft);
+  padding: 3px 8px;
+  color: var(--accent-text);
+  font-size: 11px;
+}
+
+.chapter-restore-btn:not(:disabled):hover {
+  background: var(--accent-soft-hover);
 }
 
 .chapter-content-editor {
@@ -56,6 +94,11 @@
     sans-serif;
 }
 
+.chapter-original-viewer {
+  opacity: 0.9;
+  background: var(--volume-bg);
+}
+
 .chapter-edit-actions {
   justify-content: flex-end;
 }
@@ -64,4 +107,10 @@
   width: auto;
   height: 40px;
   padding: 0 14px;
+}
+
+@media (max-width: 720px) {
+  .chapter-compare-grid {
+    grid-template-columns: 1fr;
+  }
 }

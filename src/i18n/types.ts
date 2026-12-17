@@ -57,8 +57,43 @@ export interface TranslationDictionary {
     closeButton: string;
     chapterTitleLabel: string;
     chapterContentLabel: string;
+    originalTitleLabel: string;
+    originalContentLabel: string;
+    translatedTitleLabel: string;
+    translatedContentLabel: string;
+    translateChapterButton: string;
+    translatingChapter: string;
+    restoreOriginalButton: string;
+    translateNotReadyHint: string;
     cancelButton: string;
     saveChapterButton: string;
+  };
+  translation: {
+    sectionTitle: string;
+    providerLabel: string;
+    backendUrlLabel: string;
+    backendUrlPlaceholder: string;
+    checkHealthButton: string;
+    checkingHealth: string;
+    statusIdle: string;
+    statusChecking: string;
+    statusOnline: string;
+    statusOffline: string;
+    sourceLanguageLabel: string;
+    sourceLanguagePlaceholder: string;
+    targetLanguageLabel: string;
+    langZh: string;
+    langVi: string;
+    langEn: string;
+    selectSourceLanguageFirst: string;
+    modelLabel: string;
+    noModelsForLanguagePair: string;
+    modelLoadedTag: string;
+    batchSizeLabel: string;
+    batchSizeHint: (max: number) => string;
+    batchTranslateButton: (count: number) => string;
+    batchTranslating: string;
+    connectFirstHint: string;
   };
   epubOptions: {
     sectionTitle: string;
@@ -141,6 +176,17 @@ export interface TranslationDictionary {
     packagingZip: string;
     exportCompleted: (count: number) => string;
     exportError: (format: "EPUB" | "ZIP") => string;
+    translatingChapter: (title: string) => string;
+    translatedChapter: (title: string) => string;
+    translateChapterError: string;
+    translatingBatch: (count: number) => string;
+    translatingBatchRange: (
+      start: number,
+      end: number,
+      total: number,
+    ) => string;
+    translatedBatchCompleted: (count: number) => string;
+    translateBatchError: string;
   };
   epub: {
     tocTitle: string;
