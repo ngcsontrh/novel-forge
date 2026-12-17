@@ -1,0 +1,50 @@
+# NovelForge
+
+[English](README.md) | [Tiếng Việt](README.vi.md) | **简体中文**
+
+一款将网络小说转换为超轻量 **EPUB 3** 电子书（无 CSS，专为电子书阅读器优化）或纯文本 **ZIP** 压缩包的 Chrome 扩展程序。
+
+## 支持来源
+
+| 来源         | 域名                      |
+| ------------ | ------------------------- |
+| Hako / DocLN | `ln.hako.vn`, `docln.sbs` |
+| TruyenFull   | `truyenfull.live`         |
+| UU看書       | `uukanshu.cc`             |
+| Novel543     | `novel543.com`            |
+| 69書吧       | `69shuba.com`             |
+| 本地 EPUB    | 直接导入本地 `.epub` 文件 |
+
+## 主要功能
+
+- **灵活抓取：** 提取小说元数据、分卷与章节列表；支持自定义固定延迟与随机延迟，并在遇到源站验证时支持暂停与继续。
+- **完整编辑：** 编辑书名、作者、简介、标签与封面；按分卷勾选章节；直接编辑章节正文或删除章节。
+- **编辑历史：** 使用 IndexedDB 本地保存，支持恢复、使用当前内容覆盖已有版本或删除历史记录。
+- **超轻量 EPUB 3 与 ZIP 导出：**
+  - 纯 EPUB 3（`nav.xhtml`），不内嵌任何 CSS，交由电子书阅读器（Kindle、Kobo、Boox、KOReader 等）原生控制排版与主题。
+  - 支持将封面缩放并压缩为 JPEG（或完全关闭封面），并可调节 ZIP 压缩级别（最高 9 级）。
+  - 支持将所选章节导出为编号纯文本文件并打包为 `.zip`。
+- **界面主题：** 支持浅色、深色与跟随系统。
+
+## 安装与使用
+
+环境要求：Node.js、`pnpm`，以及基于 Chromium 的浏览器（Chrome、Edge、Brave 等）。
+
+```bash
+pnpm install
+pnpm build
+```
+
+打开 `chrome://extensions`，开启 **开发者模式（Developer mode）**，点击 **加载已解压的扩展程序（Load unpacked）** 并选择 `dist/` 目录。
+
+## 开发命令
+
+```bash
+pnpm dev     # 启动开发模式
+pnpm check   # 运行测试、oxlint、类型检查和生产构建
+pnpm format  # 使用 Prettier 和 .editorconfig 格式化代码
+```
+
+## 许可证
+
+Copyright (C) 2026 [Son Trinh](https://github.com/ngcsontrh)。基于 [GNU GPL v3 或更高版本](LICENSE) 许可发布。
