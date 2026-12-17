@@ -19,6 +19,7 @@ A Chrome extension that converts web novels into ultra-lightweight **EPUB 3** eb
 
 - **Flexible crawling:** Extracts book metadata, volumes, and chapters with configurable fixed and random request delays, plus pause/resume support when verification is required.
 - **Full editing:** Edit book title, author, description, tags, and cover; select chapters by volume; edit chapter content or delete chapters directly.
+- **AI translation:** Translate individual chapters or selected chapters in batches using a separately running Novel Forge Engine backend. Original chapter text is preserved for comparison and restoration.
 - **Edit history:** Stored locally in IndexedDB with support for restoring, overwriting existing entries, or deleting saved editions.
 - **Ultra-lightweight EPUB 3 & ZIP export:**
   - Pure EPUB 3 (`nav.xhtml`) with zero CSS so e-readers (Kindle, Kobo, Boox, KOReader, etc.) handle typography and themes natively.
@@ -36,6 +37,25 @@ pnpm build
 ```
 
 Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and select the `dist/` directory.
+
+## AI Translation
+
+NovelForge provides the extension-side integration; the Novel Forge Engine
+backend and its translation models must be installed and running separately.
+
+1. Start a backend compatible with the Novel Forge Engine API. Example local
+   backend URL: `http://127.0.0.1:5197`.
+2. In NovelForge, find **AI Translation**, enter the backend URL, and click
+   **Check connection**.
+3. Choose the source and target languages, then select an available model that
+   supports that language pair.
+4. To translate one chapter, open its editor, click **Translate chapter**, and
+   save the chapter. To translate several, select them and click
+   **Batch translate**. Batch size is configurable (default: 5 chapters).
+5. Save the edition before exporting so the translated content is included.
+
+The original title and text remain available in the chapter editor, where you
+can compare them with the translation or restore the original.
 
 ## Development Commands
 

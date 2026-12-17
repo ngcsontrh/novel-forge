@@ -19,6 +19,7 @@ Chrome Extension chuyển web novel thành tệp **EPUB 3 siêu nhẹ** (không 
 
 - **Crawl linh hoạt:** Đọc thông tin truyện, danh sách tập/chương; cấu hình độ trễ cố định và độ trễ ngẫu nhiên giữa mỗi chương; hỗ trợ tạm dừng/tiếp tục khi nguồn yêu cầu xác minh.
 - **Biên tập đầy đủ:** Chỉnh sửa tên truyện, tác giả, mô tả, tag, ảnh bìa; chọn chương theo tập; chỉnh sửa nội dung hoặc xóa chương trực tiếp.
+- **Dịch bằng AI:** Dịch từng chương hoặc các chương đã chọn theo batch bằng backend Novel Forge Engine chạy riêng. Văn bản gốc được giữ lại để đối chiếu và khôi phục.
 - **Lịch sử biên tập:** Lưu cục bộ bằng IndexedDB, hỗ trợ mở lại, ghi đè bản biên tập hiện có hoặc xóa.
 - **Xuất EPUB 3 siêu nhẹ & ZIP:**
   - Thuần EPUB 3 (`nav.xhtml`), không nhúng CSS để máy đọc sách (Kindle, Kobo, Boox, KOReader…) tự xử lý hiển thị.
@@ -36,6 +37,25 @@ pnpm build
 ```
 
 Mở `chrome://extensions`, bật **Developer mode**, chọn **Load unpacked** và trỏ tới thư mục `dist/`.
+
+## Dịch bằng AI
+
+NovelForge tích hợp phần giao diện extension; backend Novel Forge Engine và
+các model dịch cần được cài đặt, khởi chạy riêng.
+
+1. Khởi chạy backend tương thích với API của Novel Forge Engine. Ví dụ URL
+   backend cục bộ: `http://127.0.0.1:5197`.
+2. Trong NovelForge, tìm mục **Dịch thuật AI**, nhập URL backend và bấm
+   **Kiểm tra kết nối**.
+3. Chọn ngôn ngữ nguồn, ngôn ngữ đích và một model khả dụng hỗ trợ cặp ngôn
+   ngữ đó.
+4. Để dịch một chương, mở trình chỉnh sửa chương, bấm **Dịch chương này**,
+   rồi lưu chương. Để dịch nhiều chương, chọn các chương cần dịch và bấm
+   **Dịch hàng loạt**. Có thể chỉnh số chương mỗi batch (mặc định: 5).
+5. Lưu bản biên tập trước khi xuất để nội dung đã dịch được đưa vào tệp xuất.
+
+Tiêu đề và nội dung gốc vẫn được giữ trong trình chỉnh sửa chương để đối chiếu
+với bản dịch hoặc khôi phục lại bản gốc.
 
 ## Lệnh phát triển
 
