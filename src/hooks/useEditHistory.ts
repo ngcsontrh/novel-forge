@@ -79,6 +79,11 @@ export function useEditHistory() {
       chapterContents: [...chapterContents.values()],
     };
     await saveEditHistory(entry);
+    setEntries((current) =>
+      [entry, ...current.filter((item) => item.id !== entry.id)].sort(
+        (left, right) => right.editedAt - left.editedAt,
+      ),
+    );
     return entry;
   }
 

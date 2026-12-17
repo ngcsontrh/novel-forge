@@ -4,18 +4,31 @@ import "~/components/history/EditHistoryDialog.css";
 interface EditHistoryDialogProps {
   entries: EditHistoryEntry[];
   loading: boolean;
+  canOverwrite: boolean;
   onClose: () => void;
   onRestore: (entry: EditHistoryEntry) => void;
+  onOverwrite: (id: string) => void;
   onDelete: (id: string) => void;
 }
 
 export function EditHistoryDialog({
   entries,
   loading,
+  canOverwrite,
   onClose,
   onRestore,
+  onOverwrite,
   onDelete,
 }: EditHistoryDialogProps) {
+  function confirmOverwrite(entry: EditHistoryEntry) {
+    const title = entry.metadata.title || "Chưa đặt tên";
+    if (
+      window.confirm(`Ghi đè bản biên tập "${title}" bằng nội dung hiện tại?`)
+    ) {
+      onOverwrite(entry.id);
+    }
+  }
+
   function confirmDelete(entry: EditHistoryEntry) {
     const title = entry.metadata.title || "Chưa đặt tên";
     if (window.confirm(`Xóa bản biên tập "${title}" khỏi lịch sử?`)) {
@@ -61,6 +74,19 @@ export function EditHistoryDialog({
                       {entry.chapters.length} chương ·{" "}
                       {entry.sourceType === "epub" ? "EPUB" : "URL"}
                     </span>
+                  </button>
+                  <button
+                    className="history-overwrite"
+                    type="button"
+                    title={
+                      canOverwrite
+                        ? "Ghi đè bản biên tập này bằng bản hiện tại"
+                        : "Cần có tên truyện và ít nhất 1 chương được chọn để ghi đè"
+                    }
+                    onClick={() => confirmOverwrite(entry)}
+                    disabled={loading || !canOverwrite}
+                  >
+                    Ghi đè
                   </button>
                   <button
                     className="history-delete"

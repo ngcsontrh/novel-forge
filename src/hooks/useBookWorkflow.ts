@@ -117,10 +117,13 @@ export function useBookWorkflow() {
     }
   }
 
-  async function completeEditing() {
-    status.beginTask("Đang lưu bản biên tập…");
+  async function saveEdition(targetEditionId?: string) {
+    status.beginTask(
+      targetEditionId ? "Đang ghi đè bản biên tập…" : "Đang lưu bản biên tập…",
+    );
     try {
       const entry = await history.saveSnapshot({
+        id: targetEditionId,
         sourceType: draft.usingImportedEpub ? "epub" : "url",
         metadata: draft.metadata,
         chapters: draft.chapters,
@@ -129,13 +132,30 @@ export function useBookWorkflow() {
         includeStoredChapters: true,
       });
       draft.markEditingSaved(entry.id);
-      status.setProgress("Đã lưu bản biên tập. Bạn có thể tạo EPUB hoặc ZIP.");
+      status.setProgress(
+        targetEditionId
+          ? "Đã ghi đè bản biên tập. Bạn có thể tạo EPUB hoặc ZIP."
+          : "Đã lưu bản biên tập. Bạn có thể tạo EPUB hoặc ZIP.",
+      );
     } catch (reason) {
-      status.failTask(reason, "Không thể lưu bản biên tập.");
+      status.failTask(
+        reason,
+        targetEditionId
+          ? "Không thể ghi đè bản biên tập."
+          : "Không thể lưu bản biên tập.",
+      );
       status.setProgress("");
     } finally {
       status.finishTask();
     }
+  }
+
+  function completeEditing() {
+    return saveEdition();
+  }
+
+  function overwriteHistoryEntry(id: string) {
+    return saveEdition(id);
   }
 
   async function loadChapterForEditing(
@@ -310,6 +330,7 @@ export function useBookWorkflow() {
       open: openEditHistory,
       close: history.closeHistory,
       restore: restoreEdit,
+      overwriteEntry: overwriteHistoryEntry,
       deleteEntry: deleteHistoryEntry,
     },
     actions: {

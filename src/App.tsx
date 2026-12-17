@@ -108,8 +108,10 @@ function App() {
         <EditHistoryDialog
           entries={history.entries}
           loading={status.loading}
+          canOverwrite={canSaveEdition}
           onClose={history.close}
           onRestore={history.restore}
+          onOverwrite={(id) => void history.overwriteEntry(id)}
           onDelete={(id) => void history.deleteEntry(id)}
         />
       )}

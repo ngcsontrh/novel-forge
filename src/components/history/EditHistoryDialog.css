@@ -60,6 +60,20 @@
   background: var(--hover-bg);
 }
 
+.history-overwrite {
+  flex: 0 0 auto;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--accent-soft);
+  padding: 0 13px;
+  color: var(--accent-text);
+  white-space: nowrap;
+}
+
+.history-overwrite:not(:disabled):hover {
+  background: var(--accent-soft-hover);
+}
+
 .history-delete {
   flex: 0 0 auto;
   border: 1px solid var(--danger-border);
