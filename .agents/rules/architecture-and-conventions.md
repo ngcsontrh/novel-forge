@@ -22,8 +22,11 @@ e-reader-friendly) or plain-text **ZIP** archives.
   - `layout/` — `AppHeader`, `StatusBanner`
   - `source/` — `BookSourceCard`
 - `src/hooks/` — Focused state hooks (`useWorkflowStatus`, `useBookDraft`,
-  `useEditHistory`, `useEpubOptions`, `useTheme`) composed by thin coordinator
-  `useBookWorkflow`.
+  `useEditHistory`, `useEpubOptions`, `useLocale`, `useTheme`) composed by thin
+  coordinator `useBookWorkflow`.
+- `src/i18n/` — Browser locale detection (`detect.ts`), typed dictionaries
+  (`locales/{en,vi,zh}.ts`), `I18nContext` / `useI18n` (`context.ts`), and
+  `I18nProvider.tsx`.
 - `src/services/` — Business services (`bookSource`, `chapterContent`,
   `bookExporter`, `chapterCrawler`, `browser`, `resourceLoader`) and
   `src/services/storage/` IndexedDB repositories (`database`, `bookRepository`,
@@ -69,9 +72,13 @@ e-reader-friendly) or plain-text **ZIP** archives.
 4. **React 19 & React Compiler Compatibility**:
    - Never mutate refs during render; keep state transitions pure and hooks
      idiomatic (`useEffectEvent` when appropriate to satisfy `exhaustive-deps`).
-5. **UI Copy Language**:
-   - User-facing UI labels, status messages, and error messages are written in
-     Vietnamese.
+5. **Multilingual UI & EPUB Localization (`en`, `vi`, `zh`)**:
+   - Keep all user-facing UI labels, status messages, and EPUB TOC/author
+     strings in `src/i18n/locales/{en,vi,zh}.ts` (never hardcode UI strings in
+     components).
+   - Default UI locale follows browser language (`detectBrowserLocale`); EPUB
+     `dc:language` / `nav.xhtml` TOC header defaults to the UI locale and can be
+     overridden independently in `EpubOptionsCard`.
 6. **Code Style & Git Conventions**:
    - Follow `.editorconfig` (UTF-8, LF, 2 spaces, max line length 80) and
      Prettier.

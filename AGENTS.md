@@ -41,7 +41,8 @@ pnpm check
   Node tests (`tests/register-alias.mjs`).
 - **React Compiler & Lint hygiene**: never mutate refs during render; `pnpm lint`
   must pass with 0 warnings and 0 errors.
-- **Vietnamese UI copy**: user-facing UI text and error messages are written in
-  Vietnamese.
+- **Multilingual UI (`en`, `vi`, `zh`)**: keep all user-facing UI text and EPUB
+  localization strings in `src/i18n/locales/{en,vi,zh}.ts` via `useI18n()` /
+  `getTranslations()`.
 - **Conventional Commits**: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`,
   `style`.

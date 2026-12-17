@@ -14,6 +14,8 @@ Follow the full project rules in [AGENTS.md](../AGENTS.md) and
 - **Imports & barrels**: Use `~/` imports for modules imported by tests; place
   `index.ts` barrels only at feature/module boundaries (`epub`, `sites/*`,
   `services/storage`, `components/*`).
-- **UI copy**: Write user-facing labels and error messages in Vietnamese.
+- **Multilingual UI**: Add all user-facing strings to
+  `src/i18n/locales/{en,vi,zh}.ts` and consume them via `useI18n()` /
+  `getTranslations()`.
 - **Verification**: Run `pnpm format` and `pnpm check` (`pnpm test`, `pnpm lint`,
   `pnpm build`) with 0 warnings and 0 errors.
