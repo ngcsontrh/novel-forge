@@ -1,3 +1,4 @@
+import { useI18n } from "~/i18n/context";
 import type { ExportFormat } from "~/services/bookExporter";
 import "~/components/export/ExportActions.css";
 
@@ -20,6 +21,8 @@ export function ExportActions({
   onDownload,
   onOpenHistory,
 }: ExportActionsProps) {
+  const { t } = useI18n();
+
   return (
     <>
       <div className="export-actions">
@@ -29,7 +32,7 @@ export function ExportActions({
           onClick={onCompleteEditing}
           disabled={!canSaveEdition}
         >
-          {loading ? "Đang lưu…" : "Hoàn tất biên tập"}
+          {loading ? t.exportActions.saving : t.exportActions.completeEditing}
         </button>
         <button
           className="download"
@@ -38,7 +41,7 @@ export function ExportActions({
           disabled={!canExport}
         >
           <span>↓</span>
-          {loading ? "Đang xử lý…" : "Tạo và tải EPUB"}
+          {loading ? t.exportActions.processing : t.exportActions.downloadEpub}
         </button>
         <button
           className="download"
@@ -47,7 +50,7 @@ export function ExportActions({
           disabled={!canExport}
         >
           <span>↓</span>
-          {loading ? "Đang xử lý…" : "Tải chương dạng ZIP"}
+          {loading ? t.exportActions.processing : t.exportActions.downloadZip}
         </button>
       </div>
       <button
@@ -56,12 +59,12 @@ export function ExportActions({
         onClick={onOpenHistory}
         disabled={loading}
       >
-        Lịch sử biên tập
+        {t.exportActions.editHistory}
       </button>
       <p className="hint">
         {usingImportedEpub
-          ? "Nội dung chương được chuẩn hóa khi xuất; định dạng và ảnh nhúng trong chương gốc có thể không được giữ lại."
-          : "Chỉ tải nội dung bạn có quyền sử dụng. Có thể chuyển tab trong lúc crawl, nhưng đừng đóng trang này."}
+          ? t.exportActions.hintImportedEpub
+          : t.exportActions.hintUrlSource}
       </p>
     </>
   );

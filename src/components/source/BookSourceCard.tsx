@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useI18n } from "~/i18n/context";
 import "~/components/source/BookSourceCard.css";
 
 interface BookSourceCardProps {
@@ -22,16 +23,17 @@ export function BookSourceCard({
   onResumeVerification,
   onReadEpub,
 }: BookSourceCardProps) {
+  const { t } = useI18n();
   const [epubFile, setEpubFile] = useState<File>();
 
   return (
     <section className="card source">
-      <label htmlFor="source">URL trang truyện</label>
+      <label htmlFor="source">{t.source.urlLabel}</label>
       <div className="source-row">
         <input
           id="source"
           type="url"
-          placeholder="Dán URL truyện"
+          placeholder={t.source.urlPlaceholder}
           value={sourceUrl}
           onChange={(event) => onSourceUrlChange(event.target.value)}
           disabled={loading || canResume}
@@ -42,13 +44,11 @@ export function BookSourceCard({
           onClick={canResume ? onResumeVerification : onInspect}
           disabled={loading || !sourceUrl.trim()}
         >
-          {canResume ? "Tiếp tục sau xác minh" : "Đọc lại từ nguồn"}
+          {canResume ? t.source.resumeVerification : t.source.reloadFromSource}
         </button>
       </div>
       <div className="upload-row">
-        <label htmlFor="epub-upload">
-          Hoặc chọn EPUB để đọc danh sách chương
-        </label>
+        <label htmlFor="epub-upload">{t.source.epubUploadLabel}</label>
         <div className="source-row">
           <input
             id="epub-upload"
@@ -63,7 +63,7 @@ export function BookSourceCard({
             onClick={() => epubFile && onReadEpub(epubFile)}
             disabled={loading || !epubFile}
           >
-            {usingImportedEpub ? "Đọc EPUB khác" : "Đọc EPUB"}
+            {usingImportedEpub ? t.source.readAnotherEpub : t.source.readEpub}
           </button>
         </div>
       </div>

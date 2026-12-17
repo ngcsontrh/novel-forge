@@ -22,8 +22,11 @@ export async function buildEpub(
 
   zip.file("mimetype", "application/epub+zip", { compression: "STORE" });
   zip.file("META-INF/container.xml", CONTAINER_DOCUMENT);
-  zip.file("OEBPS/content.opf", packageDocument(metadata, chapterItems, cover));
-  zip.file("OEBPS/nav.xhtml", navigationDocument(volumes));
+  zip.file(
+    "OEBPS/content.opf",
+    packageDocument(metadata, chapterItems, cover, config.language),
+  );
+  zip.file("OEBPS/nav.xhtml", navigationDocument(volumes, config.language));
 
   if (cover) {
     zip.file(`OEBPS/cover.${cover.extension}`, cover.data, {
@@ -31,7 +34,10 @@ export async function buildEpub(
     });
   }
   chapterItems.forEach((chapter) => {
-    zip.file(`OEBPS/${chapter.file}`, chapterDocument(chapter));
+    zip.file(
+      `OEBPS/${chapter.file}`,
+      chapterDocument(chapter, config.language),
+    );
   });
 
   return zip.generateAsync({

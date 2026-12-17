@@ -1,3 +1,4 @@
+import { useI18n } from "~/i18n/context";
 import type { EditHistoryEntry } from "~/types";
 import "~/components/history/EditHistoryDialog.css";
 
@@ -20,18 +21,18 @@ export function EditHistoryDialog({
   onOverwrite,
   onDelete,
 }: EditHistoryDialogProps) {
+  const { t } = useI18n();
+
   function confirmOverwrite(entry: EditHistoryEntry) {
-    const title = entry.metadata.title || "Chưa đặt tên";
-    if (
-      window.confirm(`Ghi đè bản biên tập "${title}" bằng nội dung hiện tại?`)
-    ) {
+    const title = entry.metadata.title || t.history.untitled;
+    if (window.confirm(t.history.confirmOverwrite(title))) {
       onOverwrite(entry.id);
     }
   }
 
   function confirmDelete(entry: EditHistoryEntry) {
-    const title = entry.metadata.title || "Chưa đặt tên";
-    if (window.confirm(`Xóa bản biên tập "${title}" khỏi lịch sử?`)) {
+    const title = entry.metadata.title || t.history.untitled;
+    if (window.confirm(t.history.confirmDelete(title))) {
       onDelete(entry.id);
     }
   }
@@ -50,13 +51,13 @@ export function EditHistoryDialog({
         aria-labelledby="history-title"
       >
         <div className="history-heading">
-          <h2 id="history-title">Lịch sử biên tập</h2>
+          <h2 id="history-title">{t.history.title}</h2>
           <button className="secondary" type="button" onClick={onClose}>
-            Đóng
+            {t.history.closeButton}
           </button>
         </div>
         {entries.length === 0 ? (
-          <p className="empty-history">Chưa có bản biên tập nào được lưu.</p>
+          <p className="empty-history">{t.history.empty}</p>
         ) : (
           <ul className="history-list">
             {entries.map((entry) => (
@@ -68,11 +69,15 @@ export function EditHistoryDialog({
                     onClick={() => onRestore(entry)}
                     disabled={loading}
                   >
-                    <strong>{entry.metadata.title || "Chưa đặt tên"}</strong>
+                    <strong>
+                      {entry.metadata.title || t.history.untitled}
+                    </strong>
                     <span>
-                      {new Date(entry.editedAt).toLocaleString()} ·{" "}
-                      {entry.chapters.length} chương ·{" "}
-                      {entry.sourceType === "epub" ? "EPUB" : "URL"}
+                      {t.history.entryMeta(
+                        new Date(entry.editedAt).toLocaleString(),
+                        entry.chapters.length,
+                        entry.sourceType === "epub" ? "EPUB" : "URL",
+                      )}
                     </span>
                   </button>
                   <button
@@ -80,13 +85,13 @@ export function EditHistoryDialog({
                     type="button"
                     title={
                       canOverwrite
-                        ? "Ghi đè bản biên tập này bằng bản hiện tại"
-                        : "Cần có tên truyện và ít nhất 1 chương được chọn để ghi đè"
+                        ? t.history.overwriteTooltipEnabled
+                        : t.history.overwriteTooltipDisabled
                     }
                     onClick={() => confirmOverwrite(entry)}
                     disabled={loading || !canOverwrite}
                   >
-                    Ghi đè
+                    {t.history.overwriteButton}
                   </button>
                   <button
                     className="history-delete"
@@ -94,7 +99,7 @@ export function EditHistoryDialog({
                     onClick={() => confirmDelete(entry)}
                     disabled={loading}
                   >
-                    Xóa
+                    {t.history.deleteButton}
                   </button>
                 </div>
               </li>

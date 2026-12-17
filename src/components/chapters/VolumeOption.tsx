@@ -3,6 +3,7 @@ import {
   toggleChapterSelection,
   toggleVolumeSelection,
 } from "~/components/chapters/selection";
+import { useI18n } from "~/i18n/context";
 import "~/components/chapters/VolumeOption.css";
 
 interface VolumeOptionProps {
@@ -22,6 +23,7 @@ export function VolumeOption({
   onEditChapter,
   onDeleteChapter,
 }: VolumeOptionProps) {
+  const { t } = useI18n();
   const selectedCount = chapters.filter((chapter) =>
     selectedUrls.has(chapter.url),
   ).length;
@@ -61,7 +63,7 @@ export function VolumeOption({
             <input
               type="checkbox"
               checked={selectedUrls.has(chapter.url)}
-              aria-label={`Chọn ${chapter.title}`}
+              aria-label={t.chapters.selectChapterAria(chapter.title)}
               onChange={() => toggleChapter(chapter.url)}
             />
             <span className="chapter-number">{index + 1}</span>
@@ -72,26 +74,22 @@ export function VolumeOption({
               <button
                 className="chapter-edit"
                 type="button"
-                aria-label={`Sửa nội dung ${chapter.title}`}
+                aria-label={t.chapters.editChapterAria(chapter.title)}
                 onClick={() => onEditChapter(chapter)}
               >
-                Sửa
+                {t.chapters.editButton}
               </button>
               <button
                 className="chapter-delete"
                 type="button"
-                aria-label={`Xóa ${chapter.title}`}
+                aria-label={t.chapters.deleteChapterAria(chapter.title)}
                 onClick={() => {
-                  if (
-                    window.confirm(
-                      `Xóa chương "${chapter.title}" khỏi danh sách?`,
-                    )
-                  ) {
+                  if (window.confirm(t.chapters.confirmDelete(chapter.title))) {
                     onDeleteChapter(chapter);
                   }
                 }}
               >
-                Xóa
+                {t.chapters.deleteButton}
               </button>
             </div>
           </div>

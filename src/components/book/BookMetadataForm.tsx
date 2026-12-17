@@ -1,5 +1,6 @@
 import type { BookMetadata } from "~/types";
 import { CoverEditor } from "~/components/book/CoverEditor";
+import { useI18n } from "~/i18n/context";
 import "~/components/book/BookMetadataForm.css";
 
 interface BookMetadataFormProps {
@@ -20,30 +21,32 @@ export function BookMetadataForm({
   onError,
   usingImportedEpub,
 }: BookMetadataFormProps) {
+  const { t } = useI18n();
+
   return (
     <section className="card fields">
       <div className="section-title">
-        <h2>Thông tin sách</h2>
-        {chapterCount > 0 && <span>{chapterCount} chương</span>}
+        <h2>{t.book.sectionTitle}</h2>
+        {chapterCount > 0 && <span>{t.book.chapterCount(chapterCount)}</span>}
       </div>
       <CoverEditor
         coverUrl={metadata.coverUrl}
         onChange={(coverUrl) => onChange("coverUrl", coverUrl)}
         onError={onError}
       />
-      <label htmlFor="title">Tên truyện</label>
+      <label htmlFor="title">{t.book.titleLabel}</label>
       <input
         id="title"
         value={metadata.title}
         onChange={(event) => onChange("title", event.target.value)}
       />
-      <label htmlFor="author">Tác giả</label>
+      <label htmlFor="author">{t.book.authorLabel}</label>
       <input
         id="author"
         value={metadata.author}
         onChange={(event) => onChange("author", event.target.value)}
       />
-      <label htmlFor="description">Mô tả</label>
+      <label htmlFor="description">{t.book.descriptionLabel}</label>
       <textarea
         id="description"
         rows={4}
@@ -51,7 +54,7 @@ export function BookMetadataForm({
         onChange={(event) => onChange("description", event.target.value)}
       />
       <label htmlFor="tags">
-        Tag truyện <small>phân cách bằng dấu phẩy</small>
+        {t.book.tagsLabel} <small>{t.book.tagsHint}</small>
       </label>
       <input
         id="tags"
@@ -61,7 +64,7 @@ export function BookMetadataForm({
       {!usingImportedEpub && (
         <>
           <label htmlFor="delay">
-            Thời gian crawl mỗi chương <small>mili giây</small>
+            {t.book.delayLabel} <small>{t.book.delayUnitHint}</small>
           </label>
           <div className="unit-input">
             <input
@@ -80,7 +83,7 @@ export function BookMetadataForm({
             <span>ms</span>
           </div>
           <label htmlFor="random-delay">
-            Thời gian ngẫu nhiên thêm tối đa <small>mili giây</small>
+            {t.book.randomDelayLabel} <small>{t.book.delayUnitHint}</small>
           </label>
           <div className="unit-input">
             <input

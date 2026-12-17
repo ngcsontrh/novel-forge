@@ -4,11 +4,43 @@ import {
   type EpubOptions,
   normalizeEpubOptions,
 } from "~/epub";
+import { type LocalePreference, isLocalePreference } from "~/i18n";
+
+export interface EpubSettings extends Omit<EpubOptions, "language"> {
+  language: LocalePreference;
+}
+
+const DEFAULT_EPUB_SETTINGS: EpubSettings = {
+  ...DEFAULT_EPUB_OPTIONS,
+  language: "auto",
+};
 
 const EPUB_OPTIONS_STORAGE_KEY = "epubOptions";
 
+function normalizeEpubSettings(saved?: Partial<EpubSettings>): EpubSettings {
+  const normalized = normalizeEpubOptions(
+    saved
+      ? {
+          includeCover: saved.includeCover,
+          compressCover: saved.compressCover,
+          coverMaxWidth: saved.coverMaxWidth,
+          coverQuality: saved.coverQuality,
+          compressionLevel: saved.compressionLevel,
+        }
+      : undefined,
+  );
+  return {
+    includeCover: normalized.includeCover,
+    compressCover: normalized.compressCover,
+    coverMaxWidth: normalized.coverMaxWidth,
+    coverQuality: normalized.coverQuality,
+    compressionLevel: normalized.compressionLevel,
+    language: isLocalePreference(saved?.language) ? saved.language : "auto",
+  };
+}
+
 export function useEpubOptions() {
-  const [options, setOptions] = useState<EpubOptions>(DEFAULT_EPUB_OPTIONS);
+  const [options, setOptions] = useState<EpubSettings>(DEFAULT_EPUB_SETTINGS);
 
   useEffect(() => {
     let active = true;
@@ -18,7 +50,7 @@ export function useEpubOptions() {
         if (!active) return;
         const saved = stored[EPUB_OPTIONS_STORAGE_KEY];
         if (saved && typeof saved === "object") {
-          setOptions(normalizeEpubOptions(saved as Partial<EpubOptions>));
+          setOptions(normalizeEpubSettings(saved as Partial<EpubSettings>));
         }
       })
       .catch(() => undefined);
@@ -28,12 +60,12 @@ export function useEpubOptions() {
     };
   }, []);
 
-  function updateOption<K extends keyof EpubOptions>(
+  function updateOption<K extends keyof EpubSettings>(
     key: K,
-    value: EpubOptions[K],
+    value: EpubSettings[K],
   ) {
     setOptions((current) => {
-      const next = normalizeEpubOptions({ ...current, [key]: value });
+      const next = normalizeEpubSettings({ ...current, [key]: value });
       void chrome.storage.local
         .set({ [EPUB_OPTIONS_STORAGE_KEY]: next })
         .catch(() => undefined);

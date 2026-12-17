@@ -1,4 +1,7 @@
+import { type AppLocale, isAppLocale } from "~/i18n";
+
 export interface EpubOptions {
+  language: AppLocale;
   includeCover: boolean;
   compressCover: boolean;
   coverMaxWidth: number;
@@ -7,6 +10,7 @@ export interface EpubOptions {
 }
 
 export const DEFAULT_EPUB_OPTIONS: EpubOptions = {
+  language: "vi",
   includeCover: true,
   compressCover: true,
   coverMaxWidth: 600,
@@ -18,6 +22,9 @@ export function normalizeEpubOptions(
   options?: Partial<EpubOptions>,
 ): EpubOptions {
   return {
+    language: isAppLocale(options?.language)
+      ? options.language
+      : DEFAULT_EPUB_OPTIONS.language,
     includeCover: options?.includeCover ?? DEFAULT_EPUB_OPTIONS.includeCover,
     compressCover: options?.compressCover ?? DEFAULT_EPUB_OPTIONS.compressCover,
     coverMaxWidth: clampInt(

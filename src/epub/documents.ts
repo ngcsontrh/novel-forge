@@ -2,6 +2,7 @@ import type { BookMetadata } from "~/types";
 import { htmlToText } from "~/content/plainText";
 import type { CoverAsset } from "~/epub/cover";
 import type { EpubChapter, EpubVolume } from "~/epub/model";
+import { type AppLocale, getTranslations } from "~/i18n";
 
 export const CONTAINER_DOCUMENT =
   '<?xml version="1.0"?>' +
@@ -13,13 +14,15 @@ export function packageDocument(
   metadata: BookMetadata,
   chapters: EpubChapter[],
   cover: CoverAsset | undefined,
+  language: AppLocale = "vi",
 ) {
   const modified = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
+  const { unknownAuthor } = getTranslations(language).epub;
   const metadataLines = [
     `<dc:identifier id="book-id">${escapeXml(identifier(metadata))}</dc:identifier>`,
     `<dc:title>${escapeXml(metadata.title)}</dc:title>`,
-    "<dc:language>vi</dc:language>",
-    `<dc:creator>${escapeXml(metadata.author || "Không rõ")}</dc:creator>`,
+    `<dc:language>${language}</dc:language>`,
+    `<dc:creator>${escapeXml(metadata.author || unknownAuthor)}</dc:creator>`,
   ];
 
   const description = metadata.description.trim();
@@ -67,7 +70,7 @@ export function packageDocument(
 
   return (
     '<?xml version="1.0" encoding="UTF-8"?>' +
-    '<package xmlns="http://www.idpf.org/opf" version="3.0" unique-identifier="book-id" xml:lang="vi">' +
+    `<package xmlns="http://www.idpf.org/opf" version="3.0" unique-identifier="book-id" xml:lang="${language}">` +
     `<metadata xmlns:dc="http://purl.org/dc/elements/1.1/">${metadataLines.join("")}</metadata>` +
     `<manifest>${manifestLines.join("")}</manifest>` +
     `<spine>${spineRefs}</spine>` +
@@ -75,7 +78,12 @@ export function packageDocument(
   );
 }
 
-export function navigationDocument(volumes: EpubVolume[]) {
+export function navigationDocument(
+  volumes: EpubVolume[],
+  language: AppLocale = "vi",
+) {
+  const { tocTitle } = getTranslations(language).epub;
+
   if (volumes.length <= 1) {
     const items = volumes
       .flatMap((volume) => volume.chapters)
@@ -85,8 +93,9 @@ export function navigationDocument(volumes: EpubVolume[]) {
       )
       .join("");
     return xhtml(
-      "Mục lục",
-      `<nav epub:type="toc" xmlns:epub="http://www.idpf.org/2007/ops"><h1>Mục lục</h1><ol>${items}</ol></nav>`,
+      tocTitle,
+      `<nav epub:type="toc" xmlns:epub="http://www.idpf.org/2007/ops"><h1>${escapeXml(tocTitle)}</h1><ol>${items}</ol></nav>`,
+      language,
     );
   }
 
@@ -104,12 +113,16 @@ export function navigationDocument(volumes: EpubVolume[]) {
     )
     .join("");
   return xhtml(
-    "Mục lục",
-    `<nav epub:type="toc" xmlns:epub="http://www.idpf.org/2007/ops"><h1>Mục lục</h1><ol>${items}</ol></nav>`,
+    tocTitle,
+    `<nav epub:type="toc" xmlns:epub="http://www.idpf.org/2007/ops"><h1>${escapeXml(tocTitle)}</h1><ol>${items}</ol></nav>`,
+    language,
   );
 }
 
-export function chapterDocument(chapter: EpubChapter) {
+export function chapterDocument(
+  chapter: EpubChapter,
+  language: AppLocale = "vi",
+) {
   const paragraphs = htmlToText(chapter.content)
     .trim()
     .split(/\n\s*\n/)
@@ -121,14 +134,15 @@ export function chapterDocument(chapter: EpubChapter) {
   return xhtml(
     chapter.title,
     `<h1>${escapeXml(chapter.title)}</h1>${paragraphs}`,
+    language,
   );
 }
 
-function xhtml(title: string, body: string) {
+function xhtml(title: string, body: string, language: AppLocale) {
   return (
     '<?xml version="1.0" encoding="UTF-8"?>' +
     "<!DOCTYPE html>" +
-    '<html xmlns="http://www.w3.org/1999/xhtml" lang="vi">' +
+    `<html xmlns="http://www.w3.org/1999/xhtml" lang="${language}">` +
     `<head><meta charset="UTF-8"/><title>${escapeXml(title)}</title></head>` +
     `<body>${body}</body></html>`
   );

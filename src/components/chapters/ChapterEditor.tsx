@@ -3,6 +3,7 @@ import {
   chapterContentToText,
   chapterEditorTextToContent,
 } from "~/content/chapterEditor";
+import { useI18n } from "~/i18n/context";
 import type { Chapter } from "~/types";
 import "~/components/chapters/ChapterEditor.css";
 
@@ -19,6 +20,7 @@ export function ChapterEditor({
   onClose,
   onSave,
 }: ChapterEditorProps) {
+  const { t } = useI18n();
   const [titleDraft, setTitleDraft] = useState(chapter.title);
   const [draft, setDraft] = useState(() =>
     chapterContentToText(chapter.content),
@@ -49,17 +51,17 @@ export function ChapterEditor({
         aria-labelledby="chapter-edit-title"
       >
         <div className="chapter-edit-heading">
-          <h2 id="chapter-edit-title">Chỉnh sửa chương</h2>
+          <h2 id="chapter-edit-title">{t.chapters.editorTitle}</h2>
           <button
             className="secondary"
             type="button"
             onClick={onClose}
             disabled={loading}
           >
-            Đóng
+            {t.chapters.closeButton}
           </button>
         </div>
-        <label htmlFor="chapter-title">Tên chương</label>
+        <label htmlFor="chapter-title">{t.chapters.chapterTitleLabel}</label>
         <input
           id="chapter-title"
           type="text"
@@ -67,7 +69,9 @@ export function ChapterEditor({
           onChange={(event) => setTitleDraft(event.currentTarget.value)}
           disabled={loading}
         />
-        <label htmlFor="chapter-content">Nội dung chương</label>
+        <label htmlFor="chapter-content">
+          {t.chapters.chapterContentLabel}
+        </label>
         <textarea
           id="chapter-content"
           className="chapter-content-editor"
@@ -82,7 +86,7 @@ export function ChapterEditor({
             onClick={onClose}
             disabled={loading}
           >
-            Hủy
+            {t.chapters.cancelButton}
           </button>
           <button
             className="edit-action"
@@ -90,7 +94,7 @@ export function ChapterEditor({
             onClick={() => void save()}
             disabled={loading || !titleDraft.trim()}
           >
-            Lưu chương
+            {t.chapters.saveChapterButton}
           </button>
         </div>
       </section>

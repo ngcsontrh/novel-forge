@@ -1,6 +1,7 @@
 import type { ChapterLink } from "~/types";
 import { groupChaptersByVolume } from "~/components/chapters/selection";
 import { VolumeOption } from "~/components/chapters/VolumeOption";
+import { useI18n } from "~/i18n/context";
 import "~/components/chapters/ChapterSelector.css";
 
 interface ChapterSelectorProps {
@@ -18,15 +19,16 @@ export function ChapterSelector({
   onEditChapter,
   onDeleteChapter,
 }: ChapterSelectorProps) {
+  const { t } = useI18n();
   const volumes = groupChaptersByVolume(chapters);
 
   return (
     <section className="card chapter-options">
       <div className="section-title chapter-heading">
         <div>
-          <h2>Chọn chương xuất</h2>
+          <h2>{t.chapters.sectionTitle}</h2>
           <p>
-            Đã chọn {selectedUrls.size}/{chapters.length} chương
+            {t.chapters.selectedSummary(selectedUrls.size, chapters.length)}
           </p>
         </div>
         <div className="chapter-actions">
@@ -36,10 +38,10 @@ export function ChapterSelector({
               onChange(new Set(chapters.map((chapter) => chapter.url)))
             }
           >
-            Chọn tất cả
+            {t.chapters.selectAll}
           </button>
           <button type="button" onClick={() => onChange(new Set())}>
-            Bỏ chọn
+            {t.chapters.deselectAll}
           </button>
         </div>
       </div>

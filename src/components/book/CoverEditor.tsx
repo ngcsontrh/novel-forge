@@ -1,3 +1,4 @@
+import { useI18n } from "~/i18n/context";
 import "~/components/book/CoverEditor.css";
 
 interface CoverEditorProps {
@@ -9,10 +10,12 @@ interface CoverEditorProps {
 const COVER_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 
 export function CoverEditor({ coverUrl, onChange, onError }: CoverEditorProps) {
+  const { t } = useI18n();
+
   function upload(file: File | undefined) {
     if (!file) return;
     if (!COVER_TYPES.includes(file.type)) {
-      onError("Ảnh bìa phải là JPEG, PNG, WebP hoặc GIF.");
+      onError(t.book.coverInvalidType);
       return;
     }
 
@@ -23,7 +26,7 @@ export function CoverEditor({ coverUrl, onChange, onError }: CoverEditorProps) {
         onError("");
       }
     };
-    reader.onerror = () => onError("Không đọc được tệp ảnh bìa.");
+    reader.onerror = () => onError(t.book.coverReadError);
     reader.readAsDataURL(file);
   }
 
@@ -31,22 +34,20 @@ export function CoverEditor({ coverUrl, onChange, onError }: CoverEditorProps) {
     <div className="cover-editor">
       <div className="cover-preview">
         {coverUrl ? (
-          <img src={coverUrl} alt="Ảnh bìa truyện" />
+          <img src={coverUrl} alt={t.book.coverAlt} />
         ) : (
           <span>
-            Chưa có
+            {t.book.noCoverLine1}
             <br />
-            ảnh bìa
+            {t.book.noCoverLine2}
           </span>
         )}
       </div>
       <div className="cover-controls">
-        <strong>Ảnh bìa</strong>
-        <p>
-          Ảnh từ website được dùng mặc định. Bạn có thể thay bằng ảnh từ máy.
-        </p>
+        <strong>{t.book.coverTitle}</strong>
+        <p>{t.book.coverHint}</p>
         <label className="cover-upload">
-          Chọn ảnh mới
+          {t.book.coverUpload}
           <input
             type="file"
             accept={COVER_TYPES.join(",")}
@@ -62,7 +63,7 @@ export function CoverEditor({ coverUrl, onChange, onError }: CoverEditorProps) {
             className="cover-remove"
             onClick={() => onChange(undefined)}
           >
-            Xóa ảnh
+            {t.book.coverRemove}
           </button>
         )}
       </div>

@@ -254,3 +254,34 @@ test("builds ultra-lightweight pure EPUB 3 without CSS, NCX, empty metadata, or 
     /<dc:description>|<dc:source>|<dc:subject>|cover-image|toc\.ncx/,
   );
 });
+
+test("localizes EPUB 3 TOC header and language metadata for en, vi, and zh", async () => {
+  const cases = [
+    {
+      language: "en" as const,
+      tocTitle: "Table of Contents",
+      author: "Unknown",
+    },
+    { language: "vi" as const, tocTitle: "Mục lục", author: "Không rõ" },
+    { language: "zh" as const, tocTitle: "目录", author: "未知" },
+  ];
+
+  for (const item of cases) {
+    const epub = await buildEpub({ ...metadata, author: "" }, chapters, {
+      language: item.language,
+      includeCover: false,
+    });
+    const zip = await JSZip.loadAsync(await epub.arrayBuffer());
+    const opf = await zip.file("OEBPS/content.opf")!.async("string");
+    const nav = await zip.file("OEBPS/nav.xhtml")!.async("string");
+
+    assert.match(
+      opf,
+      new RegExp(`<dc:language>${item.language}</dc:language>`),
+    );
+    assert.match(opf, new RegExp(`<dc:creator>${item.author}</dc:creator>`));
+    assert.match(nav, new RegExp(`lang="${item.language}"`));
+    assert.match(nav, new RegExp(`<title>${item.tocTitle}</title>`));
+    assert.match(nav, new RegExp(`<h1>${item.tocTitle}</h1>`));
+  }
+});

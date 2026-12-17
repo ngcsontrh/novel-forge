@@ -8,11 +8,14 @@ import { AppHeader, StatusBanner } from "~/components/layout";
 import { BookSourceCard } from "~/components/source";
 import { useBookWorkflow } from "~/hooks/useBookWorkflow";
 import { useEpubOptions } from "~/hooks/useEpubOptions";
+import { useLocale } from "~/hooks/useLocale";
 import { useTheme } from "~/hooks/useTheme";
+import { I18nProvider } from "~/i18n/I18nProvider";
 import type { Chapter, ChapterLink } from "~/types";
 
 function App() {
   const [editingChapter, setEditingChapter] = useState<Chapter>();
+  const localeState = useLocale();
   const {
     preference,
     setPreference,
@@ -21,7 +24,17 @@ function App() {
   } = useTheme();
   const { options: epubOptions, updateOption: updateEpubOption } =
     useEpubOptions();
-  const { draft, status, history, actions } = useBookWorkflow(epubOptions);
+  const resolvedEpubOptions = {
+    ...epubOptions,
+    language:
+      epubOptions.language === "auto"
+        ? localeState.locale
+        : epubOptions.language,
+  };
+  const { draft, status, history, actions } = useBookWorkflow(
+    localeState.locale,
+    resolvedEpubOptions,
+  );
 
   async function openChapterEditor(chapter: ChapterLink) {
     const loadedChapter = await actions.loadChapterForEditing(chapter);
@@ -40,91 +53,93 @@ function App() {
   );
 
   return (
-    <main className="app">
-      <AppHeader
-        themePreference={preference}
-        themeReady={themeReady}
-        onThemeChange={(value) => void setPreference(value)}
-      />
-
-      <StatusBanner
-        loading={status.loading}
-        progress={status.progress}
-        error={status.error || themeError}
-      />
-
-      <BookSourceCard
-        sourceUrl={draft.metadata.sourceUrl}
-        loading={status.loading}
-        canResume={status.canResume}
-        usingImportedEpub={draft.usingImportedEpub}
-        onSourceUrlChange={(url) => {
-          actions.switchToUrlSource();
-          actions.updateMetadata("sourceUrl", url);
-        }}
-        onInspect={() =>
-          void actions.inspect(draft.metadata.sourceUrl, false, true)
-        }
-        onResumeVerification={() => void actions.continueAfterVerification()}
-        onReadEpub={(file) => void actions.readUploadedEpub(file)}
-      />
-
-      <BookMetadataForm
-        chapterCount={draft.chapters.length}
-        metadata={draft.metadata}
-        onChange={actions.updateMetadata}
-        onError={status.setError}
-        usingImportedEpub={draft.usingImportedEpub}
-      />
-
-      {draft.chapters.length > 0 && (
-        <ChapterSelector
-          chapters={draft.chapters}
-          selectedUrls={draft.selectedChapterUrls}
-          onChange={actions.updateSelectedChapterUrls}
-          onEditChapter={(chapter) => void openChapterEditor(chapter)}
-          onDeleteChapter={handleDeleteChapter}
+    <I18nProvider {...localeState}>
+      <main className="app">
+        <AppHeader
+          themePreference={preference}
+          themeReady={themeReady}
+          onThemeChange={(value) => void setPreference(value)}
         />
-      )}
 
-      {editingChapter && (
-        <ChapterEditor
-          key={editingChapter.url}
-          chapter={editingChapter}
+        <StatusBanner
           loading={status.loading}
-          onClose={() => setEditingChapter(undefined)}
-          onSave={actions.saveChapterEdit}
+          progress={status.progress}
+          error={status.error || themeError}
         />
-      )}
 
-      <EpubOptionsCard
-        options={epubOptions}
-        disabled={status.loading}
-        onChange={updateEpubOption}
-      />
-
-      <ExportActions
-        loading={status.loading}
-        canSaveEdition={canSaveEdition}
-        canExport={draft.canExport}
-        usingImportedEpub={draft.usingImportedEpub}
-        onCompleteEditing={() => void actions.completeEditing()}
-        onDownload={(format) => void actions.download(format)}
-        onOpenHistory={() => void history.open()}
-      />
-
-      {history.isOpen && (
-        <EditHistoryDialog
-          entries={history.entries}
+        <BookSourceCard
+          sourceUrl={draft.metadata.sourceUrl}
           loading={status.loading}
-          canOverwrite={canSaveEdition}
-          onClose={history.close}
-          onRestore={history.restore}
-          onOverwrite={(id) => void history.overwriteEntry(id)}
-          onDelete={(id) => void history.deleteEntry(id)}
+          canResume={status.canResume}
+          usingImportedEpub={draft.usingImportedEpub}
+          onSourceUrlChange={(url) => {
+            actions.switchToUrlSource();
+            actions.updateMetadata("sourceUrl", url);
+          }}
+          onInspect={() =>
+            void actions.inspect(draft.metadata.sourceUrl, false, true)
+          }
+          onResumeVerification={() => void actions.continueAfterVerification()}
+          onReadEpub={(file) => void actions.readUploadedEpub(file)}
         />
-      )}
-    </main>
+
+        <BookMetadataForm
+          chapterCount={draft.chapters.length}
+          metadata={draft.metadata}
+          onChange={actions.updateMetadata}
+          onError={status.setError}
+          usingImportedEpub={draft.usingImportedEpub}
+        />
+
+        {draft.chapters.length > 0 && (
+          <ChapterSelector
+            chapters={draft.chapters}
+            selectedUrls={draft.selectedChapterUrls}
+            onChange={actions.updateSelectedChapterUrls}
+            onEditChapter={(chapter) => void openChapterEditor(chapter)}
+            onDeleteChapter={handleDeleteChapter}
+          />
+        )}
+
+        {editingChapter && (
+          <ChapterEditor
+            key={editingChapter.url}
+            chapter={editingChapter}
+            loading={status.loading}
+            onClose={() => setEditingChapter(undefined)}
+            onSave={actions.saveChapterEdit}
+          />
+        )}
+
+        <EpubOptionsCard
+          options={epubOptions}
+          disabled={status.loading}
+          onChange={updateEpubOption}
+        />
+
+        <ExportActions
+          loading={status.loading}
+          canSaveEdition={canSaveEdition}
+          canExport={draft.canExport}
+          usingImportedEpub={draft.usingImportedEpub}
+          onCompleteEditing={() => void actions.completeEditing()}
+          onDownload={(format) => void actions.download(format)}
+          onOpenHistory={() => void history.open()}
+        />
+
+        {history.isOpen && (
+          <EditHistoryDialog
+            entries={history.entries}
+            loading={status.loading}
+            canOverwrite={canSaveEdition}
+            onClose={history.close}
+            onRestore={history.restore}
+            onOverwrite={(id) => void history.overwriteEntry(id)}
+            onDelete={(id) => void history.deleteEntry(id)}
+          />
+        )}
+      </main>
+    </I18nProvider>
   );
 }
 

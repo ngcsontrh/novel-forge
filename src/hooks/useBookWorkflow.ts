@@ -4,6 +4,7 @@ import type { EpubOptions } from "~/epub";
 import { useBookDraft } from "~/hooks/useBookDraft";
 import { useEditHistory } from "~/hooks/useEditHistory";
 import { useWorkflowStatus } from "~/hooks/useWorkflowStatus";
+import { type AppLocale, getTranslations } from "~/i18n";
 import { type ExportFormat, exportBook } from "~/services/bookExporter";
 import { importBookFromEpub, inspectBookFromUrl } from "~/services/bookSource";
 import { findInitialBookUrl } from "~/services/browser";
@@ -23,10 +24,11 @@ import type {
   EditHistoryEntry,
 } from "~/types";
 
-const UNSAVED_CHANGES_MESSAGE =
-  "Có thay đổi chưa lưu. Hãy lưu biên tập để bật lại nút xuất.";
-
-export function useBookWorkflow(epubOptions?: Partial<EpubOptions>) {
+export function useBookWorkflow(
+  locale: AppLocale,
+  epubOptions?: Partial<EpubOptions>,
+) {
+  const t = getTranslations(locale).workflow;
   const status = useWorkflowStatus();
   const draft = useBookDraft();
   const history = useEditHistory();
@@ -58,13 +60,13 @@ export function useBookWorkflow(epubOptions?: Partial<EpubOptions>) {
     value: BookMetadata[K],
   ) {
     if (draft.updateMetadata(key, value)) {
-      status.setProgress(UNSAVED_CHANGES_MESSAGE);
+      status.setProgress(t.unsavedChanges);
     }
   }
 
   function updateSelectedChapterUrls(urls: Set<string>) {
     if (draft.updateSelectedChapterUrls(urls)) {
-      status.setProgress(UNSAVED_CHANGES_MESSAGE);
+      status.setProgress(t.unsavedChanges);
     }
   }
 
@@ -75,9 +77,7 @@ export function useBookWorkflow(epubOptions?: Partial<EpubOptions>) {
   ) {
     draft.resetBeforeLoad();
     status.beginTask(
-      resumeVerification
-        ? "Đang tiếp tục xác minh…"
-        : "Đang đọc thông tin truyện…",
+      resumeVerification ? t.resumingVerification : t.readingBookInfo,
     );
     try {
       if (resumeVerification) await resumePendingRenderedHtml();
@@ -85,12 +85,10 @@ export function useBookWorkflow(epubOptions?: Partial<EpubOptions>) {
 
       const book = await inspectBookFromUrl(sourceUrl, refreshFromSource);
       draft.applyScrapedBook(book);
-      status.setProgress(
-        `Đã tìm thấy ${book.chapters.length} chương. Biên tập thông tin rồi lưu bản biên tập để bật nút xuất.`,
-      );
+      status.setProgress(t.foundChaptersUrl(book.chapters.length));
     } catch (reason) {
       draft.clearChapters();
-      status.failTask(reason, "Có lỗi khi đọc trang truyện.", {
+      status.failTask(reason, t.readBookError, {
         type: "inspect",
       });
       status.setProgress("");
@@ -102,16 +100,14 @@ export function useBookWorkflow(epubOptions?: Partial<EpubOptions>) {
 
   async function readUploadedEpub(file: File) {
     draft.resetBeforeLoad();
-    status.beginTask("Đang đọc thông tin và chương trong EPUB…");
+    status.beginTask(t.readingEpub);
     try {
       const imported = await importBookFromEpub(file);
       draft.applyImportedEpub(imported);
-      status.setProgress(
-        `Đã tìm thấy ${imported.chapters.length} chương trong EPUB. Biên tập thông tin rồi lưu bản biên tập để bật nút xuất.`,
-      );
+      status.setProgress(t.foundChaptersEpub(imported.chapters.length));
     } catch (reason) {
       draft.clearChapters();
-      status.failTask(reason, "Không thể đọc EPUB.");
+      status.failTask(reason, t.readEpubError);
       status.setProgress("");
     } finally {
       status.finishTask();
@@ -119,9 +115,7 @@ export function useBookWorkflow(epubOptions?: Partial<EpubOptions>) {
   }
 
   async function saveEdition(targetEditionId?: string) {
-    status.beginTask(
-      targetEditionId ? "Đang ghi đè bản biên tập…" : "Đang lưu bản biên tập…",
-    );
+    status.beginTask(targetEditionId ? t.overwritingEdition : t.savingEdition);
     try {
       const entry = await history.saveSnapshot({
         id: targetEditionId,
@@ -134,16 +128,12 @@ export function useBookWorkflow(epubOptions?: Partial<EpubOptions>) {
       });
       draft.markEditingSaved(entry.id);
       status.setProgress(
-        targetEditionId
-          ? "Đã ghi đè bản biên tập. Bạn có thể tạo EPUB hoặc ZIP."
-          : "Đã lưu bản biên tập. Bạn có thể tạo EPUB hoặc ZIP.",
+        targetEditionId ? t.editionOverwritten : t.editionSaved,
       );
     } catch (reason) {
       status.failTask(
         reason,
-        targetEditionId
-          ? "Không thể ghi đè bản biên tập."
-          : "Không thể lưu bản biên tập.",
+        targetEditionId ? t.overwriteEditionError : t.saveEditionError,
       );
       status.setProgress("");
     } finally {
@@ -162,7 +152,7 @@ export function useBookWorkflow(epubOptions?: Partial<EpubOptions>) {
   async function loadChapterForEditing(
     chapterLink: ChapterLink,
   ): Promise<Chapter | undefined> {
-    status.beginTask(`Đang tải nội dung: ${chapterLink.title}`);
+    status.beginTask(t.loadingChapter(chapterLink.title));
     try {
       const chapter = await fetchChapterContent({
         sourceUrl: draft.metadata.sourceUrl,
@@ -173,10 +163,10 @@ export function useBookWorkflow(epubOptions?: Partial<EpubOptions>) {
         cache: draft.chapterCache.current,
         onProgress: status.setProgress,
       });
-      status.setProgress(`Đã tải nội dung: ${chapterLink.title}`);
+      status.setProgress(t.loadedChapter(chapterLink.title));
       return chapter;
     } catch (reason) {
-      status.failTask(reason, "Không thể tải nội dung chương.");
+      status.failTask(reason, t.loadChapterError);
       status.setProgress("");
       return undefined;
     } finally {
@@ -190,24 +180,22 @@ export function useBookWorkflow(epubOptions?: Partial<EpubOptions>) {
     status.setError("");
     status.setProgress(
       wasComplete
-        ? `Đã xóa chương "${chapter.title}". Hãy lưu biên tập để cập nhật bản xuất.`
-        : `Đã xóa chương "${chapter.title}".`,
+        ? t.deletedChapterSavedWarning(chapter.title)
+        : t.deletedChapter(chapter.title),
     );
   }
 
   async function saveChapterEdit(chapter: Chapter): Promise<boolean> {
-    status.beginTask("Đang lưu chương…");
+    status.beginTask(t.savingChapter);
     try {
       if (!draft.usingImportedEpub) {
         await saveStoredChapter(draft.metadata.sourceUrl, chapter);
       }
       draft.applySavedChapter(chapter);
-      status.setProgress(
-        "Đã lưu chương. Hãy lưu biên tập để cập nhật bản xuất.",
-      );
+      status.setProgress(t.savedChapter);
       return true;
     } catch (reason) {
-      status.failTask(reason, "Không thể lưu nội dung chương.");
+      status.failTask(reason, t.saveChapterError);
       status.setProgress("");
       return false;
     } finally {
@@ -216,25 +204,25 @@ export function useBookWorkflow(epubOptions?: Partial<EpubOptions>) {
   }
 
   async function openEditHistory() {
-    status.beginTask("Đang tải lịch sử biên tập…");
+    status.beginTask(t.loadingHistory);
     try {
       const entries = await history.openHistory();
-      status.setProgress(`Đã tải ${entries.length} bản biên tập.`);
+      status.setProgress(t.loadedHistory(entries.length));
     } catch (reason) {
-      status.failTask(reason, "Không thể đọc lịch sử biên tập.");
+      status.failTask(reason, t.loadHistoryError);
     } finally {
       status.finishTask();
     }
   }
 
   async function deleteHistoryEntry(id: string) {
-    status.beginTask("Đang xóa bản biên tập…");
+    status.beginTask(t.deletingEdition);
     try {
       await history.deleteEntry(id);
       draft.clearActiveEditionIfMatches(id);
-      status.setProgress("Đã xóa bản biên tập.");
+      status.setProgress(t.deletedEdition);
     } catch (reason) {
-      status.failTask(reason, "Không thể xóa bản biên tập.");
+      status.failTask(reason, t.deleteEditionError);
     } finally {
       status.finishTask();
     }
@@ -245,7 +233,7 @@ export function useBookWorkflow(epubOptions?: Partial<EpubOptions>) {
     history.closeHistory();
     status.setError("");
     status.setProgress(
-      `Đã mở bản biên tập ngày ${new Date(entry.editedAt).toLocaleString()}.`,
+      t.restoredEdition(new Date(entry.editedAt).toLocaleString()),
     );
   }
 
@@ -266,9 +254,7 @@ export function useBookWorkflow(epubOptions?: Partial<EpubOptions>) {
         randomDelayMs: draft.metadata.randomDelayMs,
         cache: draft.chapterCache.current,
         onProgress: (current, total, chapter) => {
-          status.setProgress(
-            `Đang tải chương ${current}/${total}: ${chapter.title}`,
-          );
+          status.setProgress(t.crawlingChapter(current, total, chapter.title));
         },
       });
 
@@ -283,17 +269,16 @@ export function useBookWorkflow(epubOptions?: Partial<EpubOptions>) {
         });
       }
 
-      status.setProgress(
-        format === "epub"
-          ? "Đang đóng gói EPUB…"
-          : "Đang đóng gói các chương vào ZIP…",
-      );
-      await exportBook(format, draft.metadata, exportChapters, epubOptions);
-      status.setProgress(`Hoàn tất ${exportChapters.length} chương.`);
+      status.setProgress(format === "epub" ? t.packagingEpub : t.packagingZip);
+      await exportBook(format, draft.metadata, exportChapters, {
+        ...epubOptions,
+        language: epubOptions?.language ?? locale,
+      });
+      status.setProgress(t.exportCompleted(exportChapters.length));
     } catch (reason) {
       status.failTask(
         reason,
-        `Không thể tạo ${format === "epub" ? "EPUB" : "ZIP"}.`,
+        t.exportError(format === "epub" ? "EPUB" : "ZIP"),
         { type: "download", format },
       );
     } finally {

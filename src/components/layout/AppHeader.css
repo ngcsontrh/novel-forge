@@ -1,5 +1,6 @@
 header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   margin-bottom: 18px;
@@ -29,15 +30,21 @@ header p {
   font-size: 12px;
 }
 
-.theme-control {
+.header-controls {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.header-control {
   display: grid;
   gap: 4px;
-  margin: 0 0 0 auto;
+  margin: 0;
   color: var(--muted);
   font-size: 11px;
 }
 
-.theme-control select {
-  min-width: 104px;
+.header-control select {
+  min-width: 100px;
   padding: 6px 8px;
 }
