@@ -17,6 +17,9 @@ export interface ChapterLink {
 
 export interface Chapter extends ChapterLink {
   content: string;
+  originalTitle?: string;
+  originalContent?: string;
+  translatedBy?: string;
 }
 
 export interface ScrapedBook {
