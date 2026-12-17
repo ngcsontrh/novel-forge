@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useRef } from "react";
 import { isSupportedBookUrl } from "~/config";
+import type { EpubOptions } from "~/epub";
 import { useBookDraft } from "~/hooks/useBookDraft";
 import { useEditHistory } from "~/hooks/useEditHistory";
 import { useWorkflowStatus } from "~/hooks/useWorkflowStatus";
@@ -25,7 +26,7 @@ import type {
 const UNSAVED_CHANGES_MESSAGE =
   "Có thay đổi chưa lưu. Hãy lưu biên tập để bật lại nút xuất.";
 
-export function useBookWorkflow() {
+export function useBookWorkflow(epubOptions?: Partial<EpubOptions>) {
   const status = useWorkflowStatus();
   const draft = useBookDraft();
   const history = useEditHistory();
@@ -287,7 +288,7 @@ export function useBookWorkflow() {
           ? "Đang đóng gói EPUB…"
           : "Đang đóng gói các chương vào ZIP…",
       );
-      await exportBook(format, draft.metadata, exportChapters);
+      await exportBook(format, draft.metadata, exportChapters, epubOptions);
       status.setProgress(`Hoàn tất ${exportChapters.length} chương.`);
     } catch (reason) {
       status.failTask(

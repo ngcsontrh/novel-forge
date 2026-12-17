@@ -3,7 +3,13 @@ import test from "node:test";
 import JSZip from "jszip";
 import { navigationDocument } from "~/epub/documents";
 import type { EpubChapter, EpubVolume } from "~/epub/model";
-import { buildEpub, readEpub, safeFilename } from "~/epub";
+import {
+  buildEpub,
+  fitCoverDimensions,
+  normalizeEpubOptions,
+  readEpub,
+  safeFilename,
+} from "~/epub";
 import type { BookMetadata, Chapter } from "~/types";
 
 const metadata: BookMetadata = {
@@ -185,5 +191,66 @@ test("rejects invalid EPUB uploads with a clear error", async () => {
   await assert.rejects(
     readEpub(await source.generateAsync({ type: "blob" })),
     /không phải EPUB hợp lệ/,
+  );
+});
+
+test("scales oversized covers proportionally without upscaling small covers", () => {
+  assert.deepEqual(fitCoverDimensions(1200, 1800, 600), {
+    width: 600,
+    height: 900,
+  });
+  assert.deepEqual(fitCoverDimensions(400, 600, 600), {
+    width: 400,
+    height: 600,
+  });
+  assert.deepEqual(fitCoverDimensions(800, 2400, 600, 960), {
+    width: 320,
+    height: 960,
+  });
+});
+
+test("normalizes EPUB options within safe bounds", () => {
+  const normalized = normalizeEpubOptions({
+    coverMaxWidth: 50,
+    coverQuality: 2,
+    compressionLevel: 99,
+    includeCover: false,
+  });
+
+  assert.equal(normalized.coverMaxWidth, 200);
+  assert.equal(normalized.coverQuality, 0.95);
+  assert.equal(normalized.compressionLevel, 9);
+  assert.equal(normalized.includeCover, false);
+});
+
+test("builds ultra-lightweight pure EPUB 3 without CSS, NCX, empty metadata, or disabled cover", async () => {
+  const minimalMetadata: BookMetadata = {
+    sourceUrl: "",
+    title: "Truyện siêu nhẹ",
+    author: "",
+    description: "   ",
+    tags: "",
+    delayMs: 0,
+    randomDelayMs: 0,
+    coverUrl: "data:image/png;base64,AQID",
+  };
+
+  const epub = await buildEpub(minimalMetadata, chapters, {
+    includeCover: false,
+    compressionLevel: 9,
+  });
+  const zip = await JSZip.loadAsync(await epub.arrayBuffer());
+
+  assert.equal(zip.file("OEBPS/style.css"), null);
+  assert.equal(zip.file("OEBPS/toc.ncx"), null);
+  assert.equal(zip.file("OEBPS/cover.png"), null);
+  assert.equal(zip.file("OEBPS/cover.jpg"), null);
+  assert.ok(zip.file("OEBPS/nav.xhtml"));
+
+  const opf = await zip.file("OEBPS/content.opf")!.async("string");
+  assert.match(opf, /version="3\.0"/);
+  assert.doesNotMatch(
+    opf,
+    /<dc:description>|<dc:source>|<dc:subject>|cover-image|toc\.ncx/,
   );
 });

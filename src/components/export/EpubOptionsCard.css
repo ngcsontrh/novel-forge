@@ -1,0 +1,67 @@
+.epub-options {
+  display: grid;
+  gap: 10px;
+}
+
+.epub-options .section-title {
+  margin-bottom: 2px;
+}
+
+.epub-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  cursor: pointer;
+}
+
+.epub-toggle input {
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  flex: 0 0 auto;
+  accent-color: var(--accent);
+}
+
+.epub-toggle div {
+  display: grid;
+  gap: 2px;
+}
+
+.epub-toggle strong {
+  color: var(--heading-secondary);
+  font-size: 12px;
+}
+
+.epub-toggle small {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.epub-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding-left: 26px;
+}
+
+.epub-grid label,
+.epub-compression label {
+  margin-top: 0;
+}
+
+.epub-compression {
+  display: grid;
+  gap: 6px;
+  border-top: 1px solid var(--border-soft);
+  padding-top: 10px;
+}
+
+@media (max-width: 520px) {
+  .epub-grid {
+    grid-template-columns: 1fr;
+    padding-left: 0;
+  }
+}

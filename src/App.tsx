@@ -2,11 +2,12 @@ import "~/App.css";
 import { useState } from "react";
 import { BookMetadataForm } from "~/components/book";
 import { ChapterEditor, ChapterSelector } from "~/components/chapters";
-import { ExportActions } from "~/components/export";
+import { EpubOptionsCard, ExportActions } from "~/components/export";
 import { EditHistoryDialog } from "~/components/history";
 import { AppHeader, StatusBanner } from "~/components/layout";
 import { BookSourceCard } from "~/components/source";
 import { useBookWorkflow } from "~/hooks/useBookWorkflow";
+import { useEpubOptions } from "~/hooks/useEpubOptions";
 import { useTheme } from "~/hooks/useTheme";
 import type { Chapter, ChapterLink } from "~/types";
 
@@ -18,7 +19,9 @@ function App() {
     ready: themeReady,
     error: themeError,
   } = useTheme();
-  const { draft, status, history, actions } = useBookWorkflow();
+  const { options: epubOptions, updateOption: updateEpubOption } =
+    useEpubOptions();
+  const { draft, status, history, actions } = useBookWorkflow(epubOptions);
 
   async function openChapterEditor(chapter: ChapterLink) {
     const loadedChapter = await actions.loadChapterForEditing(chapter);
@@ -93,6 +96,12 @@ function App() {
           onSave={actions.saveChapterEdit}
         />
       )}
+
+      <EpubOptionsCard
+        options={epubOptions}
+        disabled={status.loading}
+        onChange={updateEpubOption}
+      />
 
       <ExportActions
         loading={status.loading}

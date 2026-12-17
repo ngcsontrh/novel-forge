@@ -1,5 +1,6 @@
 import JSZip from "jszip";
 import type { BookMetadata, Chapter } from "~/types";
+import { type EpubOptions, normalizeEpubOptions } from "~/epub/config";
 import { fetchCover } from "~/epub/cover";
 import {
   chapterDocument,
@@ -9,9 +10,14 @@ import {
 } from "~/epub/documents";
 import { createBookStructure } from "~/epub/model";
 
-export async function buildEpub(metadata: BookMetadata, chapters: Chapter[]) {
+export async function buildEpub(
+  metadata: BookMetadata,
+  chapters: Chapter[],
+  options?: Partial<EpubOptions>,
+) {
+  const config = normalizeEpubOptions(options);
   const zip = new JSZip();
-  const cover = await fetchCover(metadata);
+  const cover = await fetchCover(metadata, config);
   const { chapterItems, volumes } = createBookStructure(chapters);
 
   zip.file("mimetype", "application/epub+zip", { compression: "STORE" });
@@ -19,7 +25,11 @@ export async function buildEpub(metadata: BookMetadata, chapters: Chapter[]) {
   zip.file("OEBPS/content.opf", packageDocument(metadata, chapterItems, cover));
   zip.file("OEBPS/nav.xhtml", navigationDocument(volumes));
 
-  if (cover) zip.file(`OEBPS/cover.${cover.extension}`, cover.data);
+  if (cover) {
+    zip.file(`OEBPS/cover.${cover.extension}`, cover.data, {
+      compression: cover.type === "image/jpeg" ? "STORE" : "DEFLATE",
+    });
+  }
   chapterItems.forEach((chapter) => {
     zip.file(`OEBPS/${chapter.file}`, chapterDocument(chapter));
   });
@@ -28,6 +38,6 @@ export async function buildEpub(metadata: BookMetadata, chapters: Chapter[]) {
     type: "blob",
     mimeType: "application/epub+zip",
     compression: "DEFLATE",
-    compressionOptions: { level: 6 },
+    compressionOptions: { level: config.compressionLevel },
   });
 }
