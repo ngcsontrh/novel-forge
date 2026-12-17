@@ -51,14 +51,22 @@ export function useEditHistory() {
     cachedChapters,
     includeStoredChapters = false,
   }: SnapshotInput): Promise<EditHistoryEntry> {
-    const chapterContents = new Map(cachedChapters);
+    const activeChapterUrls = new Set(chapters.map((chapter) => chapter.url));
+    const chapterContents = new Map<string, Chapter>();
+    cachedChapters.forEach((chapter, url) => {
+      if (activeChapterUrls.has(url)) chapterContents.set(url, chapter);
+    });
     if (
       includeStoredChapters &&
       sourceType === "url" &&
       metadata.sourceUrl.trim()
     ) {
       const stored = await loadStoredChapters(metadata.sourceUrl);
-      stored.forEach((chapter) => chapterContents.set(chapter.url, chapter));
+      stored.forEach((chapter) => {
+        if (activeChapterUrls.has(chapter.url)) {
+          chapterContents.set(chapter.url, chapter);
+        }
+      });
     }
 
     const entry: EditHistoryEntry = {

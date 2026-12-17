@@ -1,4 +1,8 @@
 import { useMemo, useRef, useState } from "react";
+import {
+  removeChapterFromList,
+  updateChapterInList,
+} from "~/components/chapters/selection";
 import { DEFAULT_CRAWL_DELAY_MS } from "~/config";
 import type { ImportedEpubBook } from "~/services/bookSource";
 import type {
@@ -102,14 +106,22 @@ export function useBookDraft() {
   function applySavedChapter(updatedChapter: Chapter) {
     chapterCache.current.set(updatedChapter.url, updatedChapter);
     setChapters((current) =>
-      current.map((item) =>
-        item.url === updatedChapter.url
-          ? { ...item, title: updatedChapter.title }
-          : item,
-      ),
+      updateChapterInList(current, updatedChapter.url, updatedChapter.title),
     );
     activeEditionId.current = undefined;
     setEditingComplete(false);
+  }
+
+  function removeChapter(chapterUrl: string): boolean {
+    chapterCache.current.delete(chapterUrl);
+    const next = removeChapterFromList(
+      chapters,
+      selectedChapterUrls,
+      chapterUrl,
+    );
+    setChapters(next.chapters);
+    setSelectedChapterUrls(next.selectedUrls);
+    return markDraftDirty();
   }
 
   function markEditingSaved(editionId: string) {
@@ -153,6 +165,7 @@ export function useBookDraft() {
     applyImportedEpub,
     switchToUrlSource,
     applySavedChapter,
+    removeChapter,
     markEditingSaved,
     clearActiveEditionIfMatches,
     applyRestoredEdition,

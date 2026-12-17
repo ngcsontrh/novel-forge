@@ -10,8 +10,8 @@ interface VolumeOptionProps {
   chapters: ChapterLink[];
   selectedUrls: Set<string>;
   onChange: (selectedUrls: Set<string>) => void;
-  canEditChapters: boolean;
   onEditChapter: (chapter: ChapterLink) => void;
+  onDeleteChapter: (chapter: ChapterLink) => void;
 }
 
 export function VolumeOption({
@@ -19,8 +19,8 @@ export function VolumeOption({
   chapters,
   selectedUrls,
   onChange,
-  canEditChapters,
   onEditChapter,
+  onDeleteChapter,
 }: VolumeOptionProps) {
   const selectedCount = chapters.filter((chapter) =>
     selectedUrls.has(chapter.url),
@@ -68,7 +68,7 @@ export function VolumeOption({
             <span className="chapter-name" title={chapter.title}>
               {chapter.title}
             </span>
-            {canEditChapters && (
+            <div className="chapter-item-actions">
               <button
                 className="chapter-edit"
                 type="button"
@@ -77,7 +77,23 @@ export function VolumeOption({
               >
                 Sửa
               </button>
-            )}
+              <button
+                className="chapter-delete"
+                type="button"
+                aria-label={`Xóa ${chapter.title}`}
+                onClick={() => {
+                  if (
+                    window.confirm(
+                      `Xóa chương "${chapter.title}" khỏi danh sách?`,
+                    )
+                  ) {
+                    onDeleteChapter(chapter);
+                  }
+                }}
+              >
+                Xóa
+              </button>
+            </div>
           </div>
         ))}
       </div>

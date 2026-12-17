@@ -94,6 +94,12 @@
   white-space: nowrap;
 }
 
+.chapter-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .chapter-edit {
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -105,6 +111,19 @@
 
 .chapter-edit:hover {
   background: var(--accent-soft-hover);
+}
+
+.chapter-delete {
+  border: 1px solid var(--danger-border);
+  border-radius: 6px;
+  background: var(--danger-bg);
+  padding: 4px 8px;
+  color: var(--error-text);
+  font-size: 10px;
+}
+
+.chapter-delete:hover {
+  background: var(--error-bg);
 }
 
 .chapter-number {

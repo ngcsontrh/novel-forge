@@ -42,3 +42,26 @@ export function toggleVolumeSelection(
   });
   return next;
 }
+
+export function updateChapterInList(
+  chapters: ChapterLink[],
+  chapterUrl: string,
+  title: string,
+): ChapterLink[] {
+  return chapters.map((chapter) =>
+    chapter.url === chapterUrl ? { ...chapter, title } : chapter,
+  );
+}
+
+export function removeChapterFromList(
+  chapters: ChapterLink[],
+  selectedUrls: Set<string>,
+  chapterUrl: string,
+) {
+  const nextSelectedUrls = new Set(selectedUrls);
+  nextSelectedUrls.delete(chapterUrl);
+  return {
+    chapters: chapters.filter((chapter) => chapter.url !== chapterUrl),
+    selectedUrls: nextSelectedUrls,
+  };
+}

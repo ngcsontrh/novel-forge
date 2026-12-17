@@ -7,16 +7,16 @@ interface ChapterSelectorProps {
   chapters: ChapterLink[];
   selectedUrls: Set<string>;
   onChange: (selectedUrls: Set<string>) => void;
-  canEditChapters: boolean;
   onEditChapter: (chapter: ChapterLink) => void;
+  onDeleteChapter: (chapter: ChapterLink) => void;
 }
 
 export function ChapterSelector({
   chapters,
   selectedUrls,
   onChange,
-  canEditChapters,
   onEditChapter,
+  onDeleteChapter,
 }: ChapterSelectorProps) {
   const volumes = groupChaptersByVolume(chapters);
 
@@ -51,8 +51,8 @@ export function ChapterSelector({
             chapters={volume.chapters}
             selectedUrls={selectedUrls}
             onChange={onChange}
-            canEditChapters={canEditChapters}
             onEditChapter={onEditChapter}
+            onDeleteChapter={onDeleteChapter}
           />
         ))}
       </div>

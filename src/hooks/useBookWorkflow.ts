@@ -164,6 +164,16 @@ export function useBookWorkflow() {
     }
   }
 
+  function deleteChapter(chapter: ChapterLink) {
+    const wasComplete = draft.removeChapter(chapter.url);
+    status.setError("");
+    status.setProgress(
+      wasComplete
+        ? `Đã xóa chương "${chapter.title}". Hãy lưu biên tập để cập nhật bản xuất.`
+        : `Đã xóa chương "${chapter.title}".`,
+    );
+  }
+
   async function saveChapterEdit(chapter: Chapter): Promise<boolean> {
     status.beginTask("Đang lưu chương…");
     try {
@@ -311,6 +321,7 @@ export function useBookWorkflow() {
       completeEditing,
       loadChapterForEditing,
       saveChapterEdit,
+      deleteChapter,
       download,
       continueAfterVerification,
     },

@@ -25,6 +25,11 @@ function App() {
     if (loadedChapter) setEditingChapter(loadedChapter);
   }
 
+  function handleDeleteChapter(chapter: ChapterLink) {
+    actions.deleteChapter(chapter);
+    if (editingChapter?.url === chapter.url) setEditingChapter(undefined);
+  }
+
   const canSaveEdition = Boolean(
     !status.loading &&
     draft.metadata.title.trim() &&
@@ -74,8 +79,8 @@ function App() {
           chapters={draft.chapters}
           selectedUrls={draft.selectedChapterUrls}
           onChange={actions.updateSelectedChapterUrls}
-          canEditChapters={draft.editingComplete}
           onEditChapter={(chapter) => void openChapterEditor(chapter)}
+          onDeleteChapter={handleDeleteChapter}
         />
       )}
 
