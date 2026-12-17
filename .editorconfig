@@ -5,10 +5,13 @@ charset = utf-8
 end_of_line = lf
 insert_final_newline = true
 trim_trailing_whitespace = true
-
-[*.{ts,tsx,js,jsx,json,css,html,yml,yaml}]
 indent_style = space
 indent_size = 2
+
+[*.{ts,tsx,js,jsx,mjs,cjs,json,css,html,yml,yaml}]
+indent_style = space
+indent_size = 2
+max_line_length = 80
 
 [*.md]
 indent_style = space
