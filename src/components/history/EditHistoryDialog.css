@@ -1,0 +1,86 @@
+.history-overlay {
+  position: fixed;
+  z-index: 5;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  background: var(--overlay);
+  padding: 18px;
+}
+
+.history-dialog {
+  width: min(520px, 100%);
+  max-height: min(80vh, 640px);
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card-bg);
+  padding: 16px;
+  box-shadow: 0 16px 48px var(--dialog-shadow);
+}
+
+.history-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--border-soft);
+  padding-bottom: 12px;
+}
+
+.history-list {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history-item {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.history-entry {
+  display: grid;
+  gap: 5px;
+  width: 100%;
+  border: 1px solid var(--border-soft);
+  border-radius: 9px;
+  background: var(--input-bg);
+  padding: 11px;
+  color: var(--heading-secondary);
+  text-align: left;
+}
+
+.history-entry:not(:disabled):hover {
+  border-color: var(--focus);
+  background: var(--hover-bg);
+}
+
+.history-delete {
+  flex: 0 0 auto;
+  border: 1px solid var(--danger-border);
+  border-radius: 9px;
+  background: var(--danger-bg);
+  padding: 0 13px;
+  color: var(--error-text);
+}
+
+.history-delete:not(:disabled):hover {
+  background: var(--error-bg);
+}
+
+.history-entry span,
+.empty-history {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.empty-history {
+  margin: 16px 0 4px;
+  text-align: center;
+}

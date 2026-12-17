@@ -1,0 +1,68 @@
+.export-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.edit-action,
+.download {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  border-radius: 10px;
+  background: var(--accent);
+  padding: 12px;
+  color: #fff;
+  box-shadow: 0 5px 14px var(--button-shadow);
+}
+
+.edit-action {
+  background: var(--green);
+  box-shadow: 0 5px 14px var(--green-shadow);
+}
+
+.edit-action:not(:disabled):hover {
+  background: var(--green-hover);
+  transform: translateY(-1px);
+}
+
+.download:not(:disabled):hover {
+  background: var(--accent-hover);
+  transform: translateY(-1px);
+}
+
+.download span {
+  font-size: 19px;
+  line-height: 1;
+}
+
+.history-action {
+  display: block;
+  width: 100%;
+  margin-top: 9px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--accent-soft);
+  padding: 9px 13px;
+  color: var(--accent-text);
+}
+
+.history-action:not(:disabled):hover {
+  background: var(--accent-soft-hover);
+}
+
+.hint {
+  margin: 9px 18px 0;
+  color: var(--subtle);
+  font-size: 10px;
+  line-height: 1.45;
+  text-align: center;
+}
+
+@media (max-width: 520px) {
+  .export-actions {
+    grid-template-columns: 1fr;
+  }
+}

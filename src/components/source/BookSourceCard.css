@@ -1,0 +1,40 @@
+.source label {
+  margin-top: 0;
+}
+
+.source-row {
+  display: flex;
+  gap: 8px;
+}
+
+.source-row input {
+  min-width: 0;
+}
+
+.source-row .secondary {
+  min-width: 124px;
+  white-space: nowrap;
+}
+
+.upload-row {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  border-top: 1px solid var(--border-soft);
+  padding-top: 13px;
+}
+
+.upload-row label {
+  margin: 0;
+}
+
+.upload-row input {
+  min-width: 0;
+  font-size: 12px;
+}
+
+@media (max-width: 520px) {
+  .source-row {
+    flex-direction: column;
+  }
+}
