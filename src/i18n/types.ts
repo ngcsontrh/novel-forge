@@ -119,6 +119,15 @@ export interface TranslationDictionary {
     compression9: string;
     compression6: string;
     compression1: string;
+    splitModeLabel: string;
+    splitModeNone: string;
+    splitModeChapters: string;
+    splitModeParts: string;
+    splitModeHint: string;
+    chaptersPerPartLabel: string;
+    partCountLabel: string;
+    splitPreview: (parts: number, approxChaptersPerPart: number) => string;
+    splitSingleFileHint: (chapterCount: number) => string;
   };
   exportActions: {
     saving: string;
@@ -175,8 +184,10 @@ export interface TranslationDictionary {
     restoredEdition: (date: string) => string;
     crawlingChapter: (current: number, total: number, title: string) => string;
     packagingEpub: string;
+    packagingEpubPart: (part: number, total: number) => string;
     packagingZip: string;
     exportCompleted: (count: number) => string;
+    exportCompletedParts: (chapterCount: number, partCount: number) => string;
     exportError: (format: "EPUB" | "ZIP") => string;
     translatingChapter: (title: string) => string;
     translatedChapter: (title: string) => string;
@@ -196,5 +207,6 @@ export interface TranslationDictionary {
   epub: {
     tocTitle: string;
     unknownAuthor: string;
+    partTitle: (title: string, part: string, total: string) => string;
   };
 }

@@ -401,11 +401,27 @@ export function useBookWorkflow(
       }
 
       status.setProgress(format === "epub" ? t.packagingEpub : t.packagingZip);
-      await exportBook(format, draft.metadata, exportChapters, {
-        ...epubOptions,
-        language: epubOptions?.language ?? locale,
-      });
-      status.setProgress(t.exportCompleted(exportChapters.length));
+      const result = await exportBook(
+        format,
+        draft.metadata,
+        exportChapters,
+        {
+          ...epubOptions,
+          language: epubOptions?.language ?? locale,
+        },
+        (partNumber, totalParts) => {
+          status.setProgress(
+            totalParts > 1
+              ? t.packagingEpubPart(partNumber, totalParts)
+              : t.packagingEpub,
+          );
+        },
+      );
+      status.setProgress(
+        result.fileCount > 1
+          ? t.exportCompletedParts(exportChapters.length, result.fileCount)
+          : t.exportCompleted(exportChapters.length),
+      );
     } catch (reason) {
       status.failTask(
         reason,

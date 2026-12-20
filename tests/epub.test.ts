@@ -5,10 +5,14 @@ import { navigationDocument } from "~/epub/documents";
 import type { EpubChapter, EpubVolume } from "~/epub/model";
 import {
   buildEpub,
+  buildEpubParts,
+  estimateEpubPartCount,
   fitCoverDimensions,
   normalizeEpubOptions,
   readEpub,
   safeFilename,
+  safePartFilename,
+  splitChaptersIntoParts,
 } from "~/epub";
 import type { BookMetadata, Chapter } from "~/types";
 
@@ -284,5 +288,277 @@ test("localizes EPUB 3 TOC header and language metadata for en, vi, and zh", asy
     assert.match(nav, new RegExp(`lang="${item.language}"`));
     assert.match(nav, new RegExp(`<title>${item.tocTitle}</title>`));
     assert.match(nav, new RegExp(`<h1>${item.tocTitle}</h1>`));
+  }
+});
+
+test("normalizes EPUB split options within safe bounds", () => {
+  const defaults = normalizeEpubOptions();
+  assert.equal(defaults.splitMode, "none");
+  assert.equal(defaults.chaptersPerPart, 500);
+  assert.equal(defaults.partCount, 2);
+
+  const clamped = normalizeEpubOptions({
+    splitMode: "invalid" as unknown as "none",
+    chaptersPerPart: 0,
+    partCount: 500,
+  });
+  assert.equal(clamped.splitMode, "none");
+  assert.equal(clamped.chaptersPerPart, 1);
+  assert.equal(clamped.partCount, 100);
+
+  const highChapters = normalizeEpubOptions({
+    splitMode: "chapters",
+    chaptersPerPart: 99_999,
+    partCount: 1,
+  });
+  assert.equal(highChapters.splitMode, "chapters");
+  assert.equal(highChapters.chaptersPerPart, 50_000);
+  assert.equal(highChapters.partCount, 2);
+});
+
+test("splits chapters by chunk size or evenly by part count without empty parts", () => {
+  const sampleChapters: Chapter[] = Array.from({ length: 7 }, (_, index) => ({
+    title: `Chương ${index + 1}`,
+    url: `https://example.com/c${index + 1}`,
+    volumeTitle: "Tập 1",
+    content: `<p>Nội dung ${index + 1}</p>`,
+  }));
+
+  assert.deepEqual(
+    splitChaptersIntoParts([], {
+      splitMode: "chapters",
+      chaptersPerPart: 3,
+      partCount: 2,
+    }),
+    [],
+  );
+  assert.equal(
+    estimateEpubPartCount(0, {
+      splitMode: "chapters",
+      chaptersPerPart: 3,
+      partCount: 2,
+    }),
+    0,
+  );
+
+  const single = splitChaptersIntoParts(sampleChapters, {
+    splitMode: "none",
+    chaptersPerPart: 2,
+    partCount: 3,
+  });
+  assert.equal(single.length, 1);
+  assert.equal(single[0].length, 7);
+  assert.equal(
+    estimateEpubPartCount(7, {
+      splitMode: "none",
+      chaptersPerPart: 2,
+      partCount: 3,
+    }),
+    1,
+  );
+
+  const byChapters = splitChaptersIntoParts(sampleChapters, {
+    splitMode: "chapters",
+    chaptersPerPart: 3,
+    partCount: 2,
+  });
+  assert.deepEqual(
+    byChapters.map((part) => part.length),
+    [3, 3, 1],
+  );
+  assert.equal(
+    estimateEpubPartCount(7, {
+      splitMode: "chapters",
+      chaptersPerPart: 3,
+      partCount: 2,
+    }),
+    3,
+  );
+
+  const exactChapters = splitChaptersIntoParts(sampleChapters.slice(0, 6), {
+    splitMode: "chapters",
+    chaptersPerPart: 3,
+    partCount: 2,
+  });
+  assert.deepEqual(
+    exactChapters.map((part) => part.length),
+    [3, 3],
+  );
+
+  const fewerThanLimit = splitChaptersIntoParts(sampleChapters.slice(0, 2), {
+    splitMode: "chapters",
+    chaptersPerPart: 10,
+    partCount: 2,
+  });
+  assert.deepEqual(
+    fewerThanLimit.map((part) => part.length),
+    [2],
+  );
+
+  const byParts = splitChaptersIntoParts(sampleChapters, {
+    splitMode: "parts",
+    chaptersPerPart: 500,
+    partCount: 3,
+  });
+  assert.deepEqual(
+    byParts.map((part) => part.length),
+    [3, 2, 2],
+  );
+  assert.equal(
+    estimateEpubPartCount(7, {
+      splitMode: "parts",
+      chaptersPerPart: 500,
+      partCount: 3,
+    }),
+    3,
+  );
+
+  const cappedParts = splitChaptersIntoParts(sampleChapters.slice(0, 3), {
+    splitMode: "parts",
+    chaptersPerPart: 500,
+    partCount: 10,
+  });
+  assert.deepEqual(
+    cappedParts.map((part) => part.length),
+    [1, 1, 1],
+  );
+  assert.equal(
+    estimateEpubPartCount(3, {
+      splitMode: "parts",
+      chaptersPerPart: 500,
+      partCount: 10,
+    }),
+    3,
+  );
+});
+
+test("creates zero-padded operating-system-safe part filenames", () => {
+  assert.equal(safePartFilename("Truyện", 1, 1), "Truyện.epub");
+  assert.equal(safePartFilename("Truyện?", 1, 10), "Truyện - 01.epub");
+  assert.equal(safePartFilename("Truyện?", 10, 10), "Truyện - 10.epub");
+  assert.equal(safePartFilename("Truyện", 5, 100), "Truyện - 005.epub");
+  assert.equal(safePartFilename("Truyện", 100, 100), "Truyện - 100.epub");
+});
+
+test("builds single EPUB preserving title when splitMode is none or fits in one part", async () => {
+  const singleParts = await buildEpubParts(
+    { ...metadata, title: "Bộ truyện nhỏ" },
+    chapters,
+    { splitMode: "chapters", chaptersPerPart: 10, includeCover: false },
+  );
+  assert.equal(singleParts.length, 1);
+  assert.equal(singleParts[0].filename, "Bộ truyện nhỏ.epub");
+  assert.equal(singleParts[0].partNumber, 1);
+  assert.equal(singleParts[0].totalParts, 1);
+  assert.equal(singleParts[0].chapterCount, 2);
+
+  const zip = await JSZip.loadAsync(await singleParts[0].blob.arrayBuffer());
+  const opf = await zip.file("OEBPS/content.opf")!.async("string");
+  assert.match(opf, /<dc:title>Bộ truyện nhỏ<\/dc:title>/);
+});
+
+test("builds valid multi-part pure EPUB 3 files with distinct titles, identifiers, and localized labels", async () => {
+  const fiveChapters: Chapter[] = Array.from({ length: 5 }, (_, index) => ({
+    title: `Chapter ${index + 1}`,
+    url: `https://example.com/c${index + 1}`,
+    volumeTitle: "Volume 1",
+    content: `<p>Body ${index + 1}</p>`,
+  }));
+
+  const progressCalls: Array<[number, number]> = [];
+  const parts = await buildEpubParts(
+    { ...metadata, title: "Long Novel" },
+    fiveChapters,
+    {
+      language: "vi",
+      includeCover: false,
+      splitMode: "chapters",
+      chaptersPerPart: 2,
+    },
+    (partNumber, totalParts) => progressCalls.push([partNumber, totalParts]),
+  );
+
+  assert.equal(parts.length, 3);
+  assert.deepEqual(progressCalls, [
+    [1, 3],
+    [2, 3],
+    [3, 3],
+  ]);
+  assert.deepEqual(
+    parts.map((part) => part.filename),
+    ["Long Novel - 01.epub", "Long Novel - 02.epub", "Long Novel - 03.epub"],
+  );
+  assert.deepEqual(
+    parts.map((part) => part.chapterCount),
+    [2, 2, 1],
+  );
+
+  const identifiers = new Set<string>();
+  const expectedChapters = [
+    ["Chapter 1", "Chapter 2"],
+    ["Chapter 3", "Chapter 4"],
+    ["Chapter 5"],
+  ];
+
+  for (let index = 0; index < parts.length; index += 1) {
+    const part = parts[index];
+    const zip = await JSZip.loadAsync(await part.blob.arrayBuffer());
+    assert.equal(zip.file("OEBPS/style.css"), null);
+    assert.equal(zip.file("OEBPS/toc.ncx"), null);
+    assert.ok(zip.file("OEBPS/nav.xhtml"));
+
+    const opf = await zip.file("OEBPS/content.opf")!.async("string");
+    const partLabel = String(index + 1).padStart(2, "0");
+    assert.match(
+      opf,
+      new RegExp(`<dc:title>Long Novel \\(Phần ${partLabel}/03\\)</dc:title>`),
+    );
+    const idMatch = opf.match(
+      /<dc:identifier id="book-id">([^<]+)<\/dc:identifier>/,
+    );
+    assert.ok(idMatch);
+    identifiers.add(idMatch[1]);
+
+    const nav = await zip.file("OEBPS/nav.xhtml")!.async("string");
+    for (const title of expectedChapters[index]) {
+      assert.match(nav, new RegExp(`>${title}</a>`));
+    }
+    for (let other = 0; other < expectedChapters.length; other += 1) {
+      if (other === index) continue;
+      for (const title of expectedChapters[other]) {
+        assert.doesNotMatch(nav, new RegExp(`>${title}</a>`));
+      }
+    }
+  }
+  assert.equal(identifiers.size, 3);
+
+  const localeCases = [
+    { language: "en" as const, expectedTitle: "Long Novel (Part 01/02)" },
+    { language: "vi" as const, expectedTitle: "Long Novel (Phần 01/02)" },
+    { language: "zh" as const, expectedTitle: "Long Novel（第01/02卷）" },
+  ];
+
+  for (const item of localeCases) {
+    const localizedParts = await buildEpubParts(
+      { ...metadata, title: "Long Novel" },
+      fiveChapters,
+      {
+        language: item.language,
+        includeCover: false,
+        splitMode: "parts",
+        partCount: 2,
+      },
+    );
+    assert.equal(localizedParts.length, 2);
+    assert.deepEqual(
+      localizedParts.map((part) => part.chapterCount),
+      [3, 2],
+    );
+
+    const firstZip = await JSZip.loadAsync(
+      await localizedParts[0].blob.arrayBuffer(),
+    );
+    const opf = await firstZip.file("OEBPS/content.opf")!.async("string");
+    assert.ok(opf.includes(`<dc:title>${item.expectedTitle}</dc:title>`));
   }
 });

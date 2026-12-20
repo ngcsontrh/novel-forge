@@ -125,6 +125,18 @@ export const vi: TranslationDictionary = {
     compression9: "Mức 9 — Tối đa (Nhẹ nhất)",
     compression6: "Mức 6 — Tiêu chuẩn",
     compression1: "Mức 1 — Nhanh",
+    splitModeLabel: "Chia thành nhiều phần EPUB",
+    splitModeNone: "Một tệp duy nhất (không chia)",
+    splitModeChapters: "Theo số chương mỗi phần",
+    splitModeParts: "Theo số phần muốn chia",
+    splitModeHint:
+      "Hữu ích cho truyện dài trên máy đọc sách đời cũ (như Kindle). Khi chia nhiều phần, tệp sẽ được tải thẳng vào thư mục Downloads để tránh hiện hộp thoại Lưu lặp lại.",
+    chaptersPerPartLabel: "Số chương mỗi phần",
+    partCountLabel: "Số phần",
+    splitPreview: (parts, approxChaptersPerPart) =>
+      `Sẽ xuất ${parts} tệp EPUB (~${approxChaptersPerPart} chương/phần).`,
+    splitSingleFileHint: (chapterCount) =>
+      `${chapterCount} chương đã chọn chỉ cần xuất 1 tệp EPUB.`,
   },
   exportActions: {
     saving: "Đang lưu…",
@@ -190,8 +202,12 @@ export const vi: TranslationDictionary = {
     crawlingChapter: (current, total, title) =>
       `Đang tải chương ${current}/${total}: ${title}`,
     packagingEpub: "Đang đóng gói EPUB…",
+    packagingEpubPart: (part, total) =>
+      `Đang đóng gói EPUB phần ${part}/${total}…`,
     packagingZip: "Đang đóng gói các chương vào ZIP…",
     exportCompleted: (count) => `Hoàn tất ${count} chương.`,
+    exportCompletedParts: (chapterCount, partCount) =>
+      `Hoàn tất ${chapterCount} chương (${partCount} tệp EPUB).`,
     exportError: (format) => `Không thể tạo ${format}.`,
     translatingChapter: (title) => `Đang dịch chương: ${title}…`,
     translatedChapter: (title) => `Đã dịch chương: ${title}.`,
@@ -210,5 +226,6 @@ export const vi: TranslationDictionary = {
   epub: {
     tocTitle: "Mục lục",
     unknownAuthor: "Không rõ",
+    partTitle: (title, part, total) => `${title} (Phần ${part}/${total})`,
   },
 };

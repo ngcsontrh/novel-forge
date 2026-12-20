@@ -26,6 +26,9 @@ function normalizeEpubSettings(saved?: Partial<EpubSettings>): EpubSettings {
           coverMaxWidth: saved.coverMaxWidth,
           coverQuality: saved.coverQuality,
           compressionLevel: saved.compressionLevel,
+          splitMode: saved.splitMode,
+          chaptersPerPart: saved.chaptersPerPart,
+          partCount: saved.partCount,
         }
       : undefined,
   );
@@ -35,6 +38,9 @@ function normalizeEpubSettings(saved?: Partial<EpubSettings>): EpubSettings {
     coverMaxWidth: normalized.coverMaxWidth,
     coverQuality: normalized.coverQuality,
     compressionLevel: normalized.compressionLevel,
+    splitMode: normalized.splitMode,
+    chaptersPerPart: normalized.chaptersPerPart,
+    partCount: normalized.partCount,
     language: isLocalePreference(saved?.language) ? saved.language : "auto",
   };
 }

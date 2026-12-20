@@ -126,6 +126,18 @@ export const en: TranslationDictionary = {
     compression9: "Level 9 — Maximum (Smallest)",
     compression6: "Level 6 — Standard",
     compression1: "Level 1 — Fast",
+    splitModeLabel: "Split into multiple EPUBs",
+    splitModeNone: "Single file (do not split)",
+    splitModeChapters: "By chapters per part",
+    splitModeParts: "By number of parts",
+    splitModeHint:
+      "Useful for very long novels on older e-readers (e.g. Kindle). Multi-part exports save directly to Downloads without repeated Save As prompts.",
+    chaptersPerPartLabel: "Chapters per part",
+    partCountLabel: "Number of parts",
+    splitPreview: (parts, approxChaptersPerPart) =>
+      `Will export ${parts} EPUB files (~${approxChaptersPerPart} chapters/part).`,
+    splitSingleFileHint: (chapterCount) =>
+      `${chapterCount} selected chapters fit in 1 EPUB file.`,
   },
   exportActions: {
     saving: "Saving…",
@@ -193,8 +205,11 @@ export const en: TranslationDictionary = {
     crawlingChapter: (current, total, title) =>
       `Downloading chapter ${current}/${total}: ${title}`,
     packagingEpub: "Packaging EPUB…",
+    packagingEpubPart: (part, total) => `Packaging EPUB part ${part}/${total}…`,
     packagingZip: "Packaging chapters into ZIP…",
     exportCompleted: (count) => `Completed ${count} chapters.`,
+    exportCompletedParts: (chapterCount, partCount) =>
+      `Completed ${chapterCount} chapters across ${partCount} EPUB files.`,
     exportError: (format) => `Could not generate ${format}.`,
     translatingChapter: (title) => `Translating chapter: ${title}…`,
     translatedChapter: (title) => `Translated chapter: ${title}.`,
@@ -213,5 +228,6 @@ export const en: TranslationDictionary = {
   epub: {
     tocTitle: "Table of Contents",
     unknownAuthor: "Unknown",
+    partTitle: (title, part, total) => `${title} (Part ${part}/${total})`,
   },
 };

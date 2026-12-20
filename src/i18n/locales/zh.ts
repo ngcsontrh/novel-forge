@@ -118,6 +118,18 @@ export const zh: TranslationDictionary = {
     compression9: "级别 9 — 最大（体积最小）",
     compression6: "级别 6 — 标准",
     compression1: "级别 1 — 快速",
+    splitModeLabel: "拆分为多个 EPUB 文件",
+    splitModeNone: "单个文件（不拆分）",
+    splitModeChapters: "按每卷章节数拆分",
+    splitModeParts: "按总卷数拆分",
+    splitModeHint:
+      "适合在旧款墨水屏阅读器（如 Kindle）上阅读超长篇小说。拆分导出时会直接保存到 Downloads 目录，避免重复弹出保存对话框。",
+    chaptersPerPartLabel: "每卷章节数",
+    partCountLabel: "总卷数",
+    splitPreview: (parts, approxChaptersPerPart) =>
+      `将导出 ${parts} 个 EPUB 文件（约 ${approxChaptersPerPart} 章/卷）。`,
+    splitSingleFileHint: (chapterCount) =>
+      `当前已选 ${chapterCount} 章，只需导出 1 个 EPUB 文件。`,
   },
   exportActions: {
     saving: "正在保存…",
@@ -180,8 +192,11 @@ export const zh: TranslationDictionary = {
     crawlingChapter: (current, total, title) =>
       `正在下载第 ${current}/${total} 章：${title}`,
     packagingEpub: "正在打包 EPUB…",
+    packagingEpubPart: (part, total) => `正在打包 EPUB 第 ${part}/${total} 卷…`,
     packagingZip: "正在将章节打包为 ZIP…",
     exportCompleted: (count) => `已完成 ${count} 章。`,
+    exportCompletedParts: (chapterCount, partCount) =>
+      `已完成 ${chapterCount} 章（共 ${partCount} 个 EPUB 文件）。`,
     exportError: (format) => `无法生成 ${format}。`,
     translatingChapter: (title) => `正在翻译章节：${title}…`,
     translatedChapter: (title) => `已翻译章节：${title}。`,
@@ -200,5 +215,6 @@ export const zh: TranslationDictionary = {
   epub: {
     tocTitle: "目录",
     unknownAuthor: "未知",
+    partTitle: (title, part, total) => `${title}（第${part}/${total}卷）`,
   },
 };

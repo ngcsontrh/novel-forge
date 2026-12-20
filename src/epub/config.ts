@@ -1,5 +1,7 @@
 import { type AppLocale, isAppLocale } from "~/i18n";
 
+export type EpubSplitMode = "none" | "chapters" | "parts";
+
 export interface EpubOptions {
   language: AppLocale;
   includeCover: boolean;
@@ -7,6 +9,9 @@ export interface EpubOptions {
   coverMaxWidth: number;
   coverQuality: number;
   compressionLevel: number;
+  splitMode: EpubSplitMode;
+  chaptersPerPart: number;
+  partCount: number;
 }
 
 export const DEFAULT_EPUB_OPTIONS: EpubOptions = {
@@ -16,7 +21,14 @@ export const DEFAULT_EPUB_OPTIONS: EpubOptions = {
   coverMaxWidth: 600,
   coverQuality: 0.7,
   compressionLevel: 9,
+  splitMode: "none",
+  chaptersPerPart: 500,
+  partCount: 2,
 };
+
+export function isEpubSplitMode(value: unknown): value is EpubSplitMode {
+  return value === "none" || value === "chapters" || value === "parts";
+}
 
 export function normalizeEpubOptions(
   options?: Partial<EpubOptions>,
@@ -44,6 +56,21 @@ export function normalizeEpubOptions(
       1,
       9,
       DEFAULT_EPUB_OPTIONS.compressionLevel,
+    ),
+    splitMode: isEpubSplitMode(options?.splitMode)
+      ? options.splitMode
+      : DEFAULT_EPUB_OPTIONS.splitMode,
+    chaptersPerPart: clampInt(
+      options?.chaptersPerPart,
+      1,
+      50_000,
+      DEFAULT_EPUB_OPTIONS.chaptersPerPart,
+    ),
+    partCount: clampInt(
+      options?.partCount,
+      2,
+      100,
+      DEFAULT_EPUB_OPTIONS.partCount,
     ),
   };
 }

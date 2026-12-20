@@ -21,10 +21,18 @@ export async function rememberBookUrl(sourceUrl: string) {
   await chrome.storage.local.set({ lastUrl: sourceUrl });
 }
 
-export async function saveBlob(blob: Blob, filename: string) {
+export async function saveBlob(
+  blob: Blob,
+  filename: string,
+  options?: { saveAs?: boolean },
+) {
   const url = URL.createObjectURL(blob);
   try {
-    await chrome.downloads.download({ url, filename, saveAs: true });
+    await chrome.downloads.download({
+      url,
+      filename,
+      saveAs: options?.saveAs ?? true,
+    });
   } catch (reason) {
     URL.revokeObjectURL(url);
     throw reason;

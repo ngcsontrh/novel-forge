@@ -176,6 +176,7 @@ function App() {
         <EpubOptionsCard
           options={epubOptions}
           disabled={status.loading}
+          selectedChapterCount={draft.selectedChapterUrls.size}
           onChange={updateEpubOption}
         />
 
