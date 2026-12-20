@@ -46,6 +46,7 @@ export const vi: TranslationDictionary = {
     selectedSummary: (selected, total) => `Đã chọn ${selected}/${total} chương`,
     selectAll: "Chọn tất cả",
     deselectAll: "Bỏ chọn",
+    formatSelected: "Định dạng đã chọn",
     selectChapterAria: (title) => `Chọn ${title}`,
     editChapterAria: (title) => `Sửa nội dung ${title}`,
     deleteChapterAria: (title) => `Xóa ${title}`,
@@ -62,6 +63,7 @@ export const vi: TranslationDictionary = {
     translatedContentLabel: "Bản dịch",
     translateChapterButton: "Dịch chương này",
     translatingChapter: "Đang dịch…",
+    formatChapterButton: "Định dạng",
     restoreOriginalButton: "Khôi phục bản gốc",
     translateNotReadyHint:
       "Hãy kiểm tra kết nối backend dịch và chọn model AI trước.",
@@ -200,6 +202,10 @@ export const vi: TranslationDictionary = {
     translatedBatchCompleted: (count) =>
       `Đã dịch xong ${count} chương. Hãy lưu biên tập để cập nhật bản xuất.`,
     translateBatchError: "Không thể dịch hàng loạt các chương đã chọn.",
+    formattingBatch: (count) => `Đang định dạng ${count} chương…`,
+    formattedBatchCompleted: (count) =>
+      `Đã định dạng ${count} chương. Hãy lưu biên tập để cập nhật bản xuất.`,
+    formatBatchError: "Không thể định dạng các chương đã chọn.",
   },
   epub: {
     tocTitle: "Mục lục",

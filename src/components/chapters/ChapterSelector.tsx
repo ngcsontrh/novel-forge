@@ -11,6 +11,7 @@ interface ChapterSelectorProps {
   onChange: (selectedUrls: Set<string>) => void;
   onEditChapter: (chapter: ChapterLink) => void;
   onDeleteChapter: (chapter: ChapterLink) => void;
+  onFormatSelected: () => void;
 }
 
 export function ChapterSelector({
@@ -20,6 +21,7 @@ export function ChapterSelector({
   onChange,
   onEditChapter,
   onDeleteChapter,
+  onFormatSelected,
 }: ChapterSelectorProps) {
   const { t } = useI18n();
   const volumes = groupChaptersByVolume(chapters);
@@ -49,6 +51,13 @@ export function ChapterSelector({
             onClick={() => onChange(new Set())}
           >
             {t.chapters.deselectAll}
+          </button>
+          <button
+            type="button"
+            disabled={disabled || selectedUrls.size === 0}
+            onClick={onFormatSelected}
+          >
+            {t.chapters.formatSelected}
           </button>
         </div>
       </div>

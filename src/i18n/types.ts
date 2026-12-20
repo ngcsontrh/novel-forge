@@ -47,6 +47,7 @@ export interface TranslationDictionary {
     selectedSummary: (selected: number, total: number) => string;
     selectAll: string;
     deselectAll: string;
+    formatSelected: string;
     selectChapterAria: (title: string) => string;
     editChapterAria: (title: string) => string;
     deleteChapterAria: (title: string) => string;
@@ -63,6 +64,7 @@ export interface TranslationDictionary {
     translatedContentLabel: string;
     translateChapterButton: string;
     translatingChapter: string;
+    formatChapterButton: string;
     restoreOriginalButton: string;
     translateNotReadyHint: string;
     cancelButton: string;
@@ -187,6 +189,9 @@ export interface TranslationDictionary {
     ) => string;
     translatedBatchCompleted: (count: number) => string;
     translateBatchError: string;
+    formattingBatch: (count: number) => string;
+    formattedBatchCompleted: (count: number) => string;
+    formatBatchError: string;
   };
   epub: {
     tocTitle: string;

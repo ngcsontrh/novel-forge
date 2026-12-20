@@ -47,6 +47,7 @@ export const en: TranslationDictionary = {
       `Selected ${selected}/${total} chapters`,
     selectAll: "Select all",
     deselectAll: "Clear",
+    formatSelected: "Format selected",
     selectChapterAria: (title) => `Select ${title}`,
     editChapterAria: (title) => `Edit content of ${title}`,
     deleteChapterAria: (title) => `Delete ${title}`,
@@ -63,6 +64,7 @@ export const en: TranslationDictionary = {
     translatedContentLabel: "Translated text",
     translateChapterButton: "Translate chapter",
     translatingChapter: "Translating…",
+    formatChapterButton: "Format",
     restoreOriginalButton: "Restore original",
     translateNotReadyHint:
       "Connect to a translation backend and select an AI model first.",
@@ -203,6 +205,10 @@ export const en: TranslationDictionary = {
     translatedBatchCompleted: (count) =>
       `Translated ${count} chapters. Save the edition to update exports.`,
     translateBatchError: "Could not batch translate selected chapters.",
+    formattingBatch: (count) => `Formatting ${count} chapters…`,
+    formattedBatchCompleted: (count) =>
+      `Formatted ${count} chapters. Save the edition to update exports.`,
+    formatBatchError: "Could not format selected chapters.",
   },
   epub: {
     tocTitle: "Table of Contents",

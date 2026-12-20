@@ -133,6 +133,7 @@ function App() {
             onChange={actions.updateSelectedChapterUrls}
             onEditChapter={(chapter) => void openChapterEditor(chapter)}
             onDeleteChapter={handleDeleteChapter}
+            onFormatSelected={() => void actions.formatSelectedChapters()}
           />
         )}
 

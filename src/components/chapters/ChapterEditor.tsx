@@ -3,6 +3,7 @@ import {
   chapterContentToText,
   chapterEditorTextToContent,
 } from "~/content/chapterEditor";
+import { cleanNovelLine, formatNovelText } from "~/content/textFormatter";
 import { useI18n } from "~/i18n/context";
 import type { Chapter } from "~/types";
 import "~/components/chapters/ChapterEditor.css";
@@ -74,6 +75,14 @@ export function ChapterEditor({
     }
   }
 
+  function handleFormat() {
+    if (busy) return;
+    setTitleDraft(
+      (current) => cleanNovelLine(current, originalTitle) || current.trim(),
+    );
+    setDraft((current) => formatNovelText(current, originalText));
+  }
+
   function handleRestoreOriginal() {
     if (originalText === undefined) return;
     setTitleDraft(originalTitle ?? chapter.title);
@@ -119,6 +128,14 @@ export function ChapterEditor({
             )}
           </div>
           <div className="chapter-edit-head-actions">
+            <button
+              className="secondary"
+              type="button"
+              onClick={handleFormat}
+              disabled={busy}
+            >
+              {t.chapters.formatChapterButton}
+            </button>
             <button
               className="secondary"
               type="button"

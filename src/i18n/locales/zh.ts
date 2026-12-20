@@ -45,6 +45,7 @@ export const zh: TranslationDictionary = {
     selectedSummary: (selected, total) => `已选择 ${selected}/${total} 章`,
     selectAll: "全选",
     deselectAll: "取消全选",
+    formatSelected: "格式化已选",
     selectChapterAria: (title) => `选择 ${title}`,
     editChapterAria: (title) => `编辑 ${title} 的内容`,
     deleteChapterAria: (title) => `删除 ${title}`,
@@ -61,6 +62,7 @@ export const zh: TranslationDictionary = {
     translatedContentLabel: "译文",
     translateChapterButton: "翻译本章",
     translatingChapter: "正在翻译…",
+    formatChapterButton: "格式化",
     restoreOriginalButton: "恢复原文",
     translateNotReadyHint: "请先检查翻译后端连接并选择可用的 AI 模型。",
     cancelButton: "取消",
@@ -190,6 +192,10 @@ export const zh: TranslationDictionary = {
     translatedBatchCompleted: (count) =>
       `已完成 ${count} 章的翻译。请保存编辑版本以更新导出内容。`,
     translateBatchError: "无法批量翻译所选章节。",
+    formattingBatch: (count) => `正在格式化 ${count} 章…`,
+    formattedBatchCompleted: (count) =>
+      `已格式化 ${count} 章。请保存编辑版本以更新导出内容。`,
+    formatBatchError: "无法格式化所选章节。",
   },
   epub: {
     tocTitle: "目录",

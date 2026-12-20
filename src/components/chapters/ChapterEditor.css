@@ -36,6 +36,10 @@
   gap: 10px;
 }
 
+.chapter-edit-head-actions {
+  flex-wrap: wrap;
+}
+
 .chapter-edit-heading {
   border-bottom: 1px solid var(--border-soft);
   padding-bottom: 12px;

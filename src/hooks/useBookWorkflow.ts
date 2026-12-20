@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useRef } from "react";
 import { isSupportedBookUrl } from "~/config";
+import { formatChapter } from "~/content/chapterEditor";
 import type { EpubOptions } from "~/epub";
 import { useBookDraft } from "~/hooks/useBookDraft";
 import { useEditHistory } from "~/hooks/useEditHistory";
@@ -297,6 +298,42 @@ export function useBookWorkflow(
     }
   }
 
+  async function formatSelectedChapters() {
+    if (!draft.selectedChapters.length) return;
+    status.beginTask(t.formattingBatch(draft.selectedChapters.length));
+    try {
+      const chaptersToFormat = await collectSelectedChapters({
+        sourceUrl: draft.metadata.sourceUrl,
+        selectedChapters: draft.selectedChapters,
+        usingImportedEpub: draft.usingImportedEpub,
+        delayMs: draft.metadata.delayMs,
+        randomDelayMs: draft.metadata.randomDelayMs,
+        cache: draft.chapterCache.current,
+        onProgress: (current, total, chapter) => {
+          status.setProgress(t.crawlingChapter(current, total, chapter.title));
+        },
+      });
+
+      status.setProgress(t.formattingBatch(chaptersToFormat.length));
+      const formattedChapters = chaptersToFormat.map((chapter) =>
+        formatChapter(chapter),
+      );
+      if (!draft.usingImportedEpub) {
+        for (const formatted of formattedChapters) {
+          await saveStoredChapter(draft.metadata.sourceUrl, formatted);
+        }
+      }
+      draft.applySavedChapters(formattedChapters);
+      status.setProgress(t.formattedBatchCompleted(formattedChapters.length));
+    } catch (reason) {
+      status.failTask(reason, t.formatBatchError);
+      status.setProgress("");
+    } finally {
+      await releaseResourceLoader();
+      status.finishTask();
+    }
+  }
+
   async function openEditHistory() {
     status.beginTask(t.loadingHistory);
     try {
@@ -425,6 +462,7 @@ export function useBookWorkflow(
       deleteChapter,
       translateSingleChapter,
       translateSelectedChapters,
+      formatSelectedChapters,
       download,
       continueAfterVerification,
     },
