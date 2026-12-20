@@ -70,7 +70,7 @@ export function packageDocument(
 
   return (
     '<?xml version="1.0" encoding="UTF-8"?>' +
-    `<package xmlns="http://www.idpf.org/opf" version="3.0" unique-identifier="book-id" xml:lang="${language}">` +
+    `<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="book-id" xml:lang="${language}">` +
     `<metadata xmlns:dc="http://purl.org/dc/elements/1.1/">${metadataLines.join("")}</metadata>` +
     `<manifest>${manifestLines.join("")}</manifest>` +
     `<spine>${spineRefs}</spine>` +

@@ -248,6 +248,7 @@ test("builds ultra-lightweight pure EPUB 3 without CSS, NCX, empty metadata, or 
   assert.ok(zip.file("OEBPS/nav.xhtml"));
 
   const opf = await zip.file("OEBPS/content.opf")!.async("string");
+  assert.match(opf, /xmlns="http:\/\/www\.idpf\.org\/2007\/opf"/);
   assert.match(opf, /version="3\.0"/);
   assert.doesNotMatch(
     opf,
