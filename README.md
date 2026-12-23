@@ -29,6 +29,19 @@ A Chrome extension that converts web novels into ultra-lightweight **EPUB 3** eb
 
 ## Installation & Usage
 
+### From GitHub Releases (Recommended)
+
+Download `novelforge.zip` from [GitHub Releases](https://github.com/ngcsontrh/novel-forge/releases), extract it, then open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and select the extracted `novelforge/` folder.
+
+To update later, run the included updater script inside the extracted folder (checks the latest GitHub release version, and when the version matches, verifies `SHA256SUMS.txt` and replaces local files if they differ):
+
+- **Windows:** double-click `update.bat` (or run `powershell -ExecutionPolicy Bypass -File .\update.ps1`)
+- **macOS / Linux:** run `./update.sh` (pass `--check` to check without modifying files)
+
+After updating, click **Reload** on NovelForge in `chrome://extensions`.
+
+### Build from Source
+
 Requirements: Node.js, `pnpm`, and a Chromium-based browser (Chrome, Edge, Brave, etc.).
 
 ```bash

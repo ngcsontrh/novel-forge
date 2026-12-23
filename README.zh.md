@@ -29,6 +29,19 @@
 
 ## 安装与使用
 
+### 从 GitHub Releases 安装（推荐）
+
+从 [GitHub Releases](https://github.com/ngcsontrh/novel-forge/releases) 下载 `novelforge.zip` 并解压，然后打开 `chrome://extensions`，开启 **开发者模式（Developer mode）**，点击 **加载已解压的扩展程序（Load unpacked）** 并选择解压后的 `novelforge/` 目录。
+
+后续可通过解压目录内自带的更新脚本自动更新（会对比 GitHub 最新版本号；若版本号相同，则校验 `SHA256SUMS.txt`，不一致时用 GitHub 上的版本替换本地文件）：
+
+- **Windows：** 双击运行 `update.bat`（或执行 `powershell -ExecutionPolicy Bypass -File .\update.ps1`）
+- **macOS / Linux：** 运行 `./update.sh`（可加 `--check` 仅检查不修改文件）
+
+更新完成后，在 `chrome://extensions` 中点击 NovelForge 的 **重新加载（Reload）**。
+
+### 从源码构建
+
 环境要求：Node.js、`pnpm`，以及基于 Chromium 的浏览器（Chrome、Edge、Brave 等）。
 
 ```bash

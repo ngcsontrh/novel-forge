@@ -29,6 +29,19 @@ Chrome Extension chuyển web novel thành tệp **EPUB 3 siêu nhẹ** (không 
 
 ## Cài đặt & chạy thử
 
+### Từ GitHub Releases (Khuyến nghị)
+
+Tải `novelforge.zip` từ [GitHub Releases](https://github.com/ngcsontrh/novel-forge/releases), giải nén, sau đó mở `chrome://extensions`, bật **Developer mode**, chọn **Load unpacked** và trỏ tới thư mục `novelforge/` vừa giải nén.
+
+Để cập nhật sau này, chạy script cập nhật đi kèm ngay trong thư mục đã giải nén (tự kiểm tra version mới nhất trên GitHub; nếu cùng version sẽ so sánh `SHA256SUMS.txt` và thay thế bằng bản trên GitHub nếu khác):
+
+- **Windows:** chạy `update.bat` (hoặc `powershell -ExecutionPolicy Bypass -File .\update.ps1`)
+- **macOS / Linux:** chạy `./update.sh` (thêm `--check` nếu chỉ muốn kiểm tra mà không ghi đè)
+
+Sau khi cập nhật xong, bấm **Reload** trên NovelForge trong `chrome://extensions`.
+
+### Tự build từ mã nguồn
+
 Yêu cầu: Node.js, `pnpm`, và trình duyệt nền Chromium (Chrome, Edge, Brave…).
 
 ```bash
