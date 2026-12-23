@@ -1,5 +1,5 @@
 import { absoluteUrl, parseHtml, text } from "~/sites/document";
-import { loadRenderedHtml } from "~/services/resourceLoader";
+import { loadRenderedHtml, loadRenderedImage } from "~/services/resourceLoader";
 import {
   isTruyenFullBookUrl,
   normalizeTruyenFullBookUrl,
@@ -25,6 +25,11 @@ export async function readTruyenFullBook(
   );
   const title = text(bookDocument, ["h3.title", 'meta[property="og:title"]']);
   if (!title) throw new Error("Không nhận diện được tên truyện từ TruyenFull.");
+
+  const remoteCoverUrl = readTruyenFullCoverUrl(bookDocument, url);
+  const coverUrl = remoteCoverUrl
+    ? await loadRenderedImage(remoteCoverUrl, url).catch(() => undefined)
+    : undefined;
 
   const firstPageDocument = parseHtml(
     await loadRenderedHtml(
@@ -62,9 +67,27 @@ export async function readTruyenFullBook(
       tags: readTags(bookDocument),
       delayMs: CATALOG_CRAWL_DELAY_MS,
       randomDelayMs: 0,
+      coverUrl,
     },
     chapters,
   };
+}
+
+export function readTruyenFullCoverUrl(
+  document: Document,
+  bookUrl: string,
+): string | undefined {
+  const cover = document.querySelector<HTMLImageElement>(
+    ".books .book img, .book img",
+  );
+  const rawCoverUrl =
+    cover?.getAttribute("src")?.trim() ||
+    cover?.getAttribute("data-src")?.trim() ||
+    document
+      .querySelector<HTMLMetaElement>('meta[property="og:image"]')
+      ?.getAttribute("content")
+      ?.trim();
+  return absoluteUrl(rawCoverUrl, bookUrl);
 }
 
 export function readChapterLinks(

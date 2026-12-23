@@ -46,13 +46,14 @@ export async function resumePendingRenderedHtml() {
   return response.html;
 }
 
-export async function loadRenderedImage(url: string) {
+export async function loadRenderedImage(url: string, refererUrl?: string) {
   const response = await chrome.runtime.sendMessage<
-    { type: "load-rendered-image"; url: string },
+    { type: "load-rendered-image"; url: string; refererUrl?: string },
     { dataUrl?: string; error?: string }
   >({
     type: "load-rendered-image",
     url,
+    ...(refererUrl ? { refererUrl } : {}),
   });
 
   if (response.error) throw new Error(response.error);

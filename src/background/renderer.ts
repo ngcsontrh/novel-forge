@@ -1,6 +1,7 @@
 import {
   PendingVerificationError,
   clearPendingRenderedHtml,
+  getLoaderTab,
   keepTabForVerification,
   loadPendingRenderedHtml,
   navigateLoaderTab,
@@ -61,9 +62,14 @@ export async function resumeRenderedHtml(): Promise<string> {
   throw new PendingVerificationError();
 }
 
-export async function loadRenderedImage(url: string): Promise<string> {
+export async function loadRenderedImage(
+  url: string,
+  refererUrl?: string,
+): Promise<string> {
   await requireHostPermission(url);
-  const tabId = await navigateLoaderTab(url);
+  const tabId = refererUrl
+    ? await navigateLoaderTabWithReferer(url, refererUrl)
+    : await navigateLoaderTab(url);
   const deadline = Date.now() + RENDER_TIMEOUT_MS;
   while (Date.now() < deadline) {
     const result = await inspectImageTab(tabId).catch(() => undefined);
@@ -71,6 +77,61 @@ export async function loadRenderedImage(url: string): Promise<string> {
     await wait(RENDER_POLL_MS);
   }
   throw new Error("Không tải được ảnh nguồn sau 45 giây.");
+}
+
+async function navigateLoaderTabWithReferer(
+  url: string,
+  refererUrl: string,
+): Promise<number> {
+  await requireHostPermission(refererUrl);
+  const currentTab = await getLoaderTab();
+  let tabId: number;
+
+  if (
+    currentTab?.id !== undefined &&
+    currentTab.url &&
+    sameOrigin(currentTab.url, refererUrl)
+  ) {
+    tabId = currentTab.id;
+  } else {
+    tabId = await navigateLoaderTab(refererUrl);
+    const deadline = Date.now() + RENDER_TIMEOUT_MS;
+    let ready = false;
+    while (Date.now() < deadline) {
+      const tab = await chrome.tabs.get(tabId).catch(() => undefined);
+      if (
+        tab?.url &&
+        sameOrigin(tab.url, refererUrl) &&
+        tab.status === "complete"
+      ) {
+        ready = true;
+        break;
+      }
+      await wait(RENDER_POLL_MS);
+    }
+    if (!ready) {
+      throw new Error("Không tải được trang nguồn để gửi Referer cho ảnh bìa.");
+    }
+  }
+
+  await chrome.scripting.executeScript({
+    target: { tabId },
+    func: (imageUrl: string) => {
+      let meta = document.querySelector<HTMLMetaElement>(
+        'meta[name="referrer"]',
+      );
+      if (!meta) {
+        meta = document.createElement("meta");
+        meta.name = "referrer";
+        document.head.appendChild(meta);
+      }
+      meta.content = "no-referrer-when-downgrade";
+      window.location.assign(imageUrl);
+    },
+    args: [url],
+  });
+
+  return tabId;
 }
 
 async function pollForRenderedHtml(
@@ -118,6 +179,8 @@ async function inspectImageTab(tabId: number) {
       canvas.height = image.naturalHeight;
       const context = canvas.getContext("2d");
       if (!context) return {};
+      context.fillStyle = "#ffffff";
+      context.fillRect(0, 0, canvas.width, canvas.height);
       context.drawImage(image, 0, 0);
       return {
         dataUrl: canvas.toDataURL("image/jpeg", 0.92),
@@ -126,6 +189,14 @@ async function inspectImageTab(tabId: number) {
     },
   });
   return results[0]?.result;
+}
+
+function sameOrigin(actual: string, expected: string): boolean {
+  try {
+    return new URL(actual).origin === new URL(expected).origin;
+  } catch {
+    return false;
+  }
 }
 
 function samePageUrl(actual: string, expected: string): boolean {

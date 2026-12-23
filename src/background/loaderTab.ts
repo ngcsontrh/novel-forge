@@ -51,6 +51,16 @@ export async function navigateLoaderTab(url: string): Promise<number> {
   return tab.id;
 }
 
+export async function getLoaderTab(): Promise<chrome.tabs.Tab | undefined> {
+  if (loaderTabId === undefined) return undefined;
+  try {
+    return await chrome.tabs.get(loaderTabId);
+  } catch {
+    loaderTabId = undefined;
+    return undefined;
+  }
+}
+
 export function setLoaderTabId(tabId: number | undefined): void {
   loaderTabId = tabId;
 }

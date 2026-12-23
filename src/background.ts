@@ -50,7 +50,7 @@ chrome.runtime.onMessage.addListener(
     }
 
     if (isRenderedImageRequest(message)) {
-      void loadRenderedImage(message.url)
+      void loadRenderedImage(message.url, message.refererUrl)
         .then((dataUrl) => sendResponse({ dataUrl }))
         .catch((reason: unknown) =>
           sendResponse({ error: errorMessage(reason) }),

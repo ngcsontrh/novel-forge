@@ -7,6 +7,7 @@ export interface RenderedHtmlRequest {
 export interface RenderedImageRequest {
   type: "load-rendered-image";
   url: string;
+  refererUrl?: string;
 }
 
 export interface ResumeRenderedHtmlRequest {
@@ -43,10 +44,14 @@ export function isRenderedImageRequest(
 ): message is RenderedImageRequest {
   if (!message || typeof message !== "object") return false;
   const value = message as Record<string, unknown>;
+  const hasValidReferer =
+    value.refererUrl === undefined ||
+    (typeof value.refererUrl === "string" && isHttpsUrl(value.refererUrl));
   return (
     value.type === "load-rendered-image" &&
     typeof value.url === "string" &&
-    isHttpsUrl(value.url)
+    isHttpsUrl(value.url) &&
+    hasValidReferer
   );
 }
 
