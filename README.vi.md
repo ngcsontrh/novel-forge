@@ -2,30 +2,20 @@
 
 [English](README.md) | **Tiếng Việt** | [简体中文](README.zh.md)
 
-Chrome Extension chuyển web novel thành tệp **EPUB 3 siêu nhẹ** (không CSS, tối ưu cho máy đọc sách) hoặc **ZIP** chứa văn bản thuần.
-
-## Nguồn hỗ trợ
-
-| Nguồn           | Tên miền                          |
-| --------------- | --------------------------------- |
-| Hako / DocLN    | `ln.hako.vn`, `docln.sbs`         |
-| TruyenFull      | `truyenfull.live`                 |
-| UU看書          | `uukanshu.cc`                     |
-| Novel543        | `novel543.com`                    |
-| 69書吧          | `69shuba.com`                     |
-| Tệp EPUB có sẵn | Nhập trực tiếp tệp `.epub` từ máy |
+Chrome Extension chuyển web novel hoặc tệp `.epub` có sẵn thành tệp **EPUB 3 siêu nhẹ** (không CSS, tối ưu cho máy đọc sách) hoặc **ZIP** chứa văn bản thuần.
 
 ## Tính năng chính
 
-- **Crawl linh hoạt:** Đọc thông tin truyện, danh sách tập/chương; cấu hình độ trễ cố định và độ trễ ngẫu nhiên giữa mỗi chương; hỗ trợ tạm dừng/tiếp tục khi nguồn yêu cầu xác minh.
-- **Biên tập đầy đủ:** Chỉnh sửa tên truyện, tác giả, mô tả, tag, ảnh bìa; chọn chương theo tập; chỉnh sửa nội dung hoặc xóa chương trực tiếp.
+- **Nhập nguồn linh hoạt:** Đọc thông tin truyện, danh sách tập/chương từ các trang web được hỗ trợ với cấu hình độ trễ cố định và ngẫu nhiên (hỗ trợ tạm dừng/tiếp tục khi nguồn yêu cầu xác minh), hoặc nhập trực tiếp tệp `.epub` từ máy.
+- **Biên tập & định dạng văn bản:** Chỉnh sửa tên truyện, tác giả, mô tả, tag, ảnh bìa; chọn chương theo tập; chỉnh sửa hoặc xóa chương trực tiếp; tự động chuẩn hóa văn bản (dấu ngoặc kép, khoảng trắng, ngắt dòng).
 - **Dịch bằng AI:** Dịch từng chương hoặc các chương đã chọn theo batch bằng backend Novel Forge Engine chạy riêng. Văn bản gốc được giữ lại để đối chiếu và khôi phục.
 - **Lịch sử biên tập:** Lưu cục bộ bằng IndexedDB, hỗ trợ mở lại, ghi đè bản biên tập hiện có hoặc xóa.
 - **Xuất EPUB 3 siêu nhẹ & ZIP:**
-  - Thuần EPUB 3 (`nav.xhtml`), không nhúng CSS để máy đọc sách (Kindle, Kobo, Boox, KOReader…) tự xử lý hiển thị.
+  - Thuần EPUB 3 (`nav.xhtml`), không nhúng CSS để máy đọc sách (Kindle, Kobo, Boox, KOReader…) tự xử lý hiển thị, hỗ trợ chọn ngôn ngữ EPUB.
+  - Tùy chọn tách thành nhiều tệp EPUB cho truyện dài.
   - Tùy chọn nén và thu nhỏ ảnh bìa sang JPEG (hoặc tắt ảnh bìa) và mức nén ZIP (tối đa mức 9).
   - Hỗ trợ xuất các chương dạng tệp văn bản trong kho lưu trữ `.zip`.
-- **Giao diện:** Hỗ trợ chế độ Sáng, Tối và Theo hệ thống.
+- **Giao diện & ngôn ngữ:** Hỗ trợ chế độ Sáng, Tối và Theo hệ thống, cùng giao diện tiếng Anh, tiếng Việt và tiếng Trung giản thể.
 
 ## Cài đặt & chạy thử
 

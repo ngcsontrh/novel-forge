@@ -2,30 +2,20 @@
 
 **English** | [Tiếng Việt](README.vi.md) | [简体中文](README.zh.md)
 
-A Chrome extension that converts web novels into ultra-lightweight **EPUB 3** ebooks (CSS-free, optimized for e-readers) or plain-text **ZIP** archives.
-
-## Supported Sources
-
-| Source        | Domains                             |
-| ------------- | ----------------------------------- |
-| Hako / DocLN  | `ln.hako.vn`, `docln.sbs`           |
-| TruyenFull    | `truyenfull.live`                   |
-| UU看書        | `uukanshu.cc`                       |
-| Novel543      | `novel543.com`                      |
-| 69書吧        | `69shuba.com`                       |
-| Existing EPUB | Import local `.epub` files directly |
+A Chrome extension that converts web novels or local `.epub` files into ultra-lightweight **EPUB 3** ebooks (CSS-free, optimized for e-readers) or plain-text **ZIP** archives.
 
 ## Features
 
-- **Flexible crawling:** Extracts book metadata, volumes, and chapters with configurable fixed and random request delays, plus pause/resume support when verification is required.
-- **Full editing:** Edit book title, author, description, tags, and cover; select chapters by volume; edit chapter content or delete chapters directly.
+- **Flexible import:** Extracts book metadata, volumes, and chapters from supported web pages with configurable fixed and random request delays (plus pause/resume when verification is required), or imports local `.epub` files directly.
+- **Full editing & text formatting:** Edit book title, author, description, tags, and cover; select chapters by volume; edit or delete chapters directly; auto-format novel text (quotes, spacing, and line breaks).
 - **AI translation:** Translate individual chapters or selected chapters in batches using a separately running Novel Forge Engine backend. Original chapter text is preserved for comparison and restoration.
 - **Edit history:** Stored locally in IndexedDB with support for restoring, overwriting existing entries, or deleting saved editions.
 - **Ultra-lightweight EPUB 3 & ZIP export:**
-  - Pure EPUB 3 (`nav.xhtml`) with zero CSS so e-readers (Kindle, Kobo, Boox, KOReader, etc.) handle typography and themes natively.
+  - Pure EPUB 3 (`nav.xhtml`) with zero CSS so e-readers (Kindle, Kobo, Boox, KOReader, etc.) handle typography and themes natively, with configurable EPUB language.
+  - Optional multi-part EPUB splitting for long novels.
   - Configurable JPEG cover compression and resizing (or disable cover completely) and ZIP compression level (up to level 9).
   - Export selected chapters as numbered plain-text files inside a `.zip` archive.
-- **Appearance:** Supports Light, Dark, and System themes.
+- **Appearance & languages:** Supports Light, Dark, and System themes, with UI in English, Vietnamese, and Simplified Chinese.
 
 ## Installation & Usage
 
