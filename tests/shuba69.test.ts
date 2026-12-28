@@ -8,6 +8,7 @@ import {
   readChapterLinks,
 } from "~/sites/shuba69/book";
 import {
+  extractShuba69Chapter,
   isSiteNotice,
   normalizeBlockText,
   splitBlocks,
@@ -283,6 +284,67 @@ test("normalizes full-width whitespace and detects site notices", () => {
   assert.equal(isSiteNotice("这是正常的小说内容。"), false);
 });
 
+test("keeps one copy when hiatus-notice chapter body only repeats the title", () => {
+  const title = "写来写去不满意，今天晚上无更了，明天早上三更";
+  const nodes = [
+    textNode(`\u2003\u2003${title}`),
+    element("BR"),
+    textNode(`\u2003\u2003${title}`),
+    element("BR"),
+    textNode("\u2003\u2003(本章完)"),
+  ];
+
+  assert.equal(toChapterHtml(splitBlocks(nodes), title), `<p>${title}</p>`);
+});
+
+test("keeps a sole block matching the title and drops repeated leading titles before body text", () => {
+  assert.equal(
+    toChapterHtml([textNode("请假一天").nodeValue!], "请假一天"),
+    "<p>请假一天</p>",
+  );
+  assert.equal(
+    toChapterHtml(
+      ["第1章 标题", "第1章 标题", "正文第一段", "正文第二段"],
+      "第1章 标题",
+    ),
+    "<p>正文第一段</p>\n<p>正文第二段</p>",
+  );
+});
+
+test("returns empty content instead of throwing when chapter container only has notices or whitespace", () => {
+  const chapterLink = link(
+    "https://www.69shuba.com/txt/29654/21429452",
+    "通知",
+  );
+  const document = chapterDocument({
+    title: "通知",
+    nodes: [
+      textNode("\u2003\u2003  "),
+      element("BR"),
+      textNode("\u2003\u2003(本章完)"),
+    ],
+  });
+
+  assert.deepEqual(extractShuba69Chapter(document, chapterLink), {
+    ...chapterLink,
+    title: "通知",
+    content: "",
+  });
+});
+
+test("still throws when shuba69 chapter container is missing", () => {
+  const chapterLink = link(
+    "https://www.69shuba.com/txt/29654/21429452",
+    "缺失",
+  );
+  const document = chapterDocument({ title: "缺失" });
+
+  assert.throws(
+    () => extractShuba69Chapter(document, chapterLink),
+    /Không tìm thấy nội dung: 缺失/,
+  );
+});
+
 function link(url: string, title: string) {
   return { title, url, volumeTitle: "全部章節" };
 }
@@ -305,6 +367,31 @@ function catalogDocument(items: readonly HTMLElement[]) {
   return {
     querySelectorAll: (selector: string) =>
       selector === "#catalog ul li" ? items : [],
+  } as unknown as Document;
+}
+
+function chapterDocument(options: {
+  title?: string;
+  nodes?: readonly ChildNode[];
+}) {
+  const container = options.nodes
+    ? ({
+        cloneNode: () => ({
+          querySelectorAll: () => [],
+          childNodes: options.nodes,
+        }),
+      } as unknown as HTMLElement)
+    : null;
+  const heading = options.title
+    ? ({ textContent: options.title } as unknown as HTMLElement)
+    : null;
+
+  return {
+    querySelector: (selector: string) => {
+      if (selector === ".txtnav") return container;
+      if (selector === ".txtnav h1") return heading;
+      return null;
+    },
   } as unknown as Document;
 }
 

@@ -26,15 +26,20 @@ export async function readTruyenFullChapter(
   const document = parseHtml(
     await loadRenderedHtml(link.url, CHAPTER_READY_SELECTOR),
   );
+  return extractTruyenFullChapter(document, link);
+}
+
+export function extractTruyenFullChapter(
+  document: Document,
+  link: ChapterLink,
+): Chapter {
   const title =
     text(document, ["h2 a.chapter-title", ".chapter-title", "h1"]) ||
     link.title;
   const content = firstElement(document, ["#chapter-c", ".chapter-c"]);
   if (!content) throw new Error(`Không tìm thấy nội dung: ${link.title}`);
 
-  const html = cleanContent(content);
-  if (!html) throw new Error(`Nội dung chương rỗng: ${link.title}`);
-  return { ...link, title, content: html };
+  return { ...link, title, content: cleanContent(content) };
 }
 
 export function cleanContent(element: Element) {

@@ -89,13 +89,18 @@ export async function readShuba69Chapter(link: ChapterLink): Promise<Chapter> {
   const document = parseHtml(
     await loadRenderedHtml(link.url, CHAPTER_READY_SELECTOR),
   );
+  return extractShuba69Chapter(document, link);
+}
+
+export function extractShuba69Chapter(
+  document: Document,
+  link: ChapterLink,
+): Chapter {
   const container = firstElement(document, CONTENT_SELECTORS);
   if (!container) throw new Error(`Không tìm thấy nội dung: ${link.title}`);
 
   const title = text(document, TITLE_SELECTORS) || link.title;
   const content = toChapterHtml(readContentBlocks(container), title);
-  if (!content) throw new Error(`Nội dung chương rỗng: ${link.title}`);
-
   return { ...link, title, content };
 }
 
@@ -163,12 +168,12 @@ export function isSiteNotice(value: string) {
 
 function dropLeadingTitle(blocks: readonly string[], title: string) {
   const wanted = normalizeBlockText(title);
-  if (!wanted) return blocks;
+  if (!wanted || !blocks.length) return blocks;
 
   let start = 0;
   while (start < blocks.length && normalizeBlockText(blocks[start]) === wanted)
     start += 1;
-  return blocks.slice(start);
+  return start < blocks.length ? blocks.slice(start) : [blocks[0]];
 }
 
 function escapeHtml(value: string) {

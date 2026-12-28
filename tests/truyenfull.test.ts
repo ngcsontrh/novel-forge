@@ -6,6 +6,7 @@ import {
   readLastCatalogPage,
   readTruyenFullCoverUrl,
 } from "~/sites/truyenfull/book";
+import { extractTruyenFullChapter } from "~/sites/truyenfull/chapter";
 
 test("reads TruyenFull chapter links and deduplicates them", () => {
   const document = {
@@ -116,6 +117,61 @@ test("validates optional HTTPS refererUrl on load-rendered-image messages", () =
     false,
   );
 });
+
+test("returns empty content instead of throwing when TruyenFull chapter body cleans to empty", () => {
+  const chapterLink = {
+    title: "Chương thông báo",
+    url: "https://truyenfull.live/example/chuong-1/",
+    volumeTitle: "Tất cả chương",
+  };
+  const document = chapterDocument({
+    title: "Chương thông báo",
+    innerHTML: "   \n  ",
+  });
+
+  assert.deepEqual(extractTruyenFullChapter(document, chapterLink), {
+    ...chapterLink,
+    title: "Chương thông báo",
+    content: "",
+  });
+});
+
+test("still throws when TruyenFull chapter container is missing", () => {
+  const chapterLink = {
+    title: "Chương lỗi",
+    url: "https://truyenfull.live/example/chuong-2/",
+    volumeTitle: "Tất cả chương",
+  };
+  const document = chapterDocument({ title: "Chương lỗi" });
+
+  assert.throws(
+    () => extractTruyenFullChapter(document, chapterLink),
+    /Không tìm thấy nội dung: Chương lỗi/,
+  );
+});
+
+function chapterDocument(options: { title?: string; innerHTML?: string }) {
+  const content =
+    options.innerHTML !== undefined
+      ? ({
+          cloneNode: () => ({
+            querySelectorAll: () => [],
+            innerHTML: options.innerHTML,
+          }),
+        } as unknown as HTMLElement)
+      : null;
+  const heading = options.title
+    ? ({ textContent: options.title } as unknown as HTMLElement)
+    : null;
+
+  return {
+    querySelector: (selector: string) => {
+      if (selector === "#chapter-c") return content;
+      if (selector === "h2 a.chapter-title") return heading;
+      return null;
+    },
+  } as unknown as Document;
+}
 
 function coverDocument(options: {
   imgAttrs?: Record<string, string>;
